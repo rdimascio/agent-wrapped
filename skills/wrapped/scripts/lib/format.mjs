@@ -14,6 +14,11 @@ export const plural = (count, noun) => `${whole(count)} ${noun}${Math.round(coun
 export const hoursOf = (ms) => ms / MS_PER_HOUR;
 export const hourLabel = (hour) => `${hour % 12 === 0 ? 12 : hour % 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
+export function dollars(usd) {
+  const fractionDigits = usd < 100 ? 2 : 0;
+  return `$${usd.toLocaleString('en-US', { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits })}`;
+}
+
 export function compact(value) {
   const unit = COMPACT_UNITS.find(({ floor }) => value >= floor);
   if (!unit) return whole(value);

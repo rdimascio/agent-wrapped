@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readWantedLines } from './lines.mjs';
+import { replyCostUsd } from './pricing.mjs';
 import { projectNameForWorkingFolder } from './project.mjs';
-import { analyzePrompt } from './text.mjs';
+import { analyzePrompt, countAbsolutelyRight, isPushback, quotablePrompt } from './text.mjs';
 
 const IDLE_GAP_MS = 5 * 60 * 1000;
 const TYPED_ROW_PREFIX = '{"type":"';
@@ -21,6 +22,9 @@ const COMMAND_SEPARATOR = /\s*(?:&&|;|\n)\s*/;
 const DIRECTORY_CHANGE_BINARIES = new Set(['cd', 'pushd']);
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const BINARY_NAME = /^[A-Za-z0-9._-]+$/;
+const FEWEST_WORDS_IN_FIRST_PROMPT = 4;
+const GIT_COMMIT = /\bgit\s+(?:-C\s+\S+\s+)?commit\b/;
+const GIT_PUSH = /\bgit\s+(?:-C\s+\S+\s+)?push\b/;
 const UNKNOWN_AGENT_TYPE = 'agent';
 const INTERACTIVE_ENTRYPOINT = 'cli';
 
@@ -63,10 +67,16 @@ export class Collector {
     this.filesWritten = new Set();
     this.pullRequests = new Map();
     this.promptWordCounts = [];
+    this.firstPrompt = null;
 
     this.totals = {
       prompts: 0,
       questions: 0,
+      pushbacks: 0,
+      absolutelyRight: 0,
+      commits: 0,
+      pushes: 0,
+      unpricedReplies: 0,
       pleases: 0,
       thanks: 0,
       curses: 0,
@@ -122,6 +132,7 @@ export class Collector {
         firstMs: null,
         lastMs: null,
         activeMs: 0,
+        busySpans: [],
         prompts: 0,
         toolCalls: 0,
         hasOwnRows: false,
@@ -183,8 +194,16 @@ export class Collector {
     session.firstMs = session.firstMs === null ? rowMs : Math.min(session.firstMs, rowMs);
     session.lastMs = session.lastMs === null ? rowMs : Math.max(session.lastMs, rowMs);
 
-    const gapMs = reading.previousRowMs === null ? 0 : rowMs - reading.previousRowMs;
-    if (gapMs > 0 && gapMs <= IDLE_GAP_MS) session.activeMs += gapMs;
+    const isFirstRow = reading.previousRowMs === null;
+    const gapMs = isFirstRow ? 0 : rowMs - reading.previousRowMs;
+    const isStillBusy = gapMs > 0 && gapMs <= IDLE_GAP_MS;
+    if (isStillBusy) {
+      session.activeMs += gapMs;
+      const span = session.busySpans[session.busySpans.length - 1];
+      span.endMs = Math.max(span.endMs, rowMs);
+    } else if (isFirstRow || gapMs > IDLE_GAP_MS) {
+      session.busySpans.push({ startMs: rowMs, endMs: rowMs });
+    }
     reading.previousRowMs = rowMs;
   }
 
@@ -212,6 +231,8 @@ export class Collector {
     for (const block of contentBlocks(message.content)) {
       if (block.type === 'thinking') this.totals.thinkingMs += row.thinkingDurationMs ?? 0;
       if (block.type === 'tool_use') this.countToolCall(block, session, moment);
+      const isReplyToThePerson = block.type === 'text' && !transcript.isSubagent && typeof block.text === 'string';
+      if (isReplyToThePerson) this.totals.absolutelyRight += countAbsolutelyRight(block.text);
     }
   }
 
@@ -226,9 +247,11 @@ export class Collector {
     if (AGENT_SPAWNING_TOOLS.has(toolName)) this.totals.agentToolCalls += 1;
     if (toolName.startsWith(MCP_TOOL_PREFIX)) bump(this.mcpServers, toolName.split('__')[1] ?? 'unknown');
     if (toolName === 'Skill' && input.skill) bump(this.skills, input.skill);
-    if (toolName === 'Bash') {
+    if (toolName === 'Bash' && typeof input.command === 'string') {
       const shellCommand = shellCommandName(input.command);
       if (shellCommand) bump(this.shellCommands, shellCommand);
+      if (GIT_COMMIT.test(input.command)) this.totals.commits += 1;
+      if (GIT_PUSH.test(input.command)) this.totals.pushes += 1;
     }
     if (FILE_WRITING_TOOLS.has(toolName)) {
       const filePath = input.file_path ?? input.notebook_path;
@@ -255,11 +278,12 @@ export class Collector {
     if (kind === 'interrupt') this.totals.interrupts += 1;
     else if (kind === 'task-notification') this.totals.taskNotifications += 1;
     else if (kind === 'peer') this.totals.peerMessages += 1;
-    else if (kind === 'human') this.countPrompt(text, reading.session, moment);
+    else if (kind === 'human') this.countPrompt(text, reading.session, moment, Date.parse(row.timestamp));
   }
 
-  countPrompt(text, session, moment) {
+  countPrompt(text, session, moment, promptMs) {
     this.totals.prompts += 1;
+    if (isPushback(text)) this.totals.pushbacks += 1;
     session.prompts += 1;
     this.dayFor(moment.dayKey).prompts += 1;
     this.promptsByHour[moment.hour] += 1;
@@ -267,12 +291,20 @@ export class Collector {
 
     const analysis = analyzePrompt(text);
     this.promptWordCounts.push(analysis.wordCount);
+    if (analysis.wordCount >= FEWEST_WORDS_IN_FIRST_PROMPT) this.keepIfFirstPrompt(text, session, promptMs);
     this.totals.pleases += analysis.pleaseCount;
     this.totals.thanks += analysis.thanksCount;
     this.totals.curses += analysis.curseCount;
     this.totals.shoutedWords += analysis.shoutedCount;
     if (analysis.isQuestion) this.totals.questions += 1;
     for (const word of analysis.topWordCandidates) bump(this.promptWords, word);
+  }
+
+  keepIfFirstPrompt(text, session, promptMs) {
+    const isEarlier = !this.firstPrompt || promptMs < this.firstPrompt.ms;
+    if (!isEarlier) return;
+    const quote = quotablePrompt(text);
+    if (quote) this.firstPrompt = { ms: promptMs, text: quote, project: session.project };
   }
 
   readToolResultRow(row, content) {
@@ -306,7 +338,7 @@ export class Collector {
 
       let modelTokens = this.tokensByModel.get(model);
       if (!modelTokens) {
-        modelTokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, replies: 0 };
+        modelTokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, replies: 0, costUsd: 0 };
         this.tokensByModel.set(model, modelTokens);
       }
       modelTokens.input += usage.input_tokens ?? 0;
@@ -314,6 +346,10 @@ export class Collector {
       modelTokens.cacheRead += usage.cache_read_input_tokens ?? 0;
       modelTokens.cacheWrite += usage.cache_creation_input_tokens ?? 0;
       modelTokens.replies += 1;
+
+      const costUsd = replyCostUsd(model, usage);
+      if (costUsd === null) this.totals.unpricedReplies += 1;
+      else modelTokens.costUsd += costUsd;
       this.dayFor(dayKey).replies += 1;
     }
   }

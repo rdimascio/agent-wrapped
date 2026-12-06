@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,7 +19,8 @@ Usage: wrapped.mjs [options]
   --year <yyyy>     Year to wrap (default: the current year)
   --dir <path>      Claude Code projects folder (default: $CLAUDE_CONFIG_DIR/projects or ~/.claude/projects)
   --out <file>      Output file (default: ./${BRAND.fileStem}-<year>.html)
-  --redact          Hide project names, session titles, repositories, skills, commands, servers and top words
+  --name <name>     First name for the cover (default: the first word of your git user.name)
+  --redact          Hide your name, first prompt, project names, session titles, repositories, skills, commands, servers and top words
   --demo            Build the page from invented data, to see it without reading any transcript
   --json            Print the report as JSON and write no page
   --report <file>   Build the page from a report saved with --json, without a new scan
@@ -38,6 +39,7 @@ const { values: options } = parseArgs({
     year: { type: 'string' },
     dir: { type: 'string' },
     out: { type: 'string' },
+    name: { type: 'string' },
     report: { type: 'string' },
     fragment: { type: 'boolean', default: false },
     json: { type: 'boolean', default: false },
@@ -74,7 +76,12 @@ if (options.open) {
 }
 
 function sourceReport() {
-  if (options.report) return JSON.parse(fs.readFileSync(options.report, 'utf8'));
+  if (options.report) {
+    const saved = JSON.parse(fs.readFileSync(options.report, 'utf8'));
+    const isFromThisVersion = saved.value && saved.receipts && saved.totals?.wallClockMs !== undefined && saved.persona?.code;
+    if (!isFromThisVersion) fail(`${options.report} was saved by an older version. Run the scan again without --report.`);
+    return saved;
+  }
   const year = options.year ? Number(options.year) : new Date().getFullYear();
   if (!Number.isInteger(year)) fail(`--year must be a year such as 2026, got "${options.year}".`);
   return options.demo ? demoReport(year) : reportFromTranscripts(year);
@@ -98,11 +105,20 @@ function reportFromTranscripts(year) {
   });
   if (isProgressVisible) process.stderr.write('\n');
 
-  const built = buildReport(collector, { year });
+  const built = buildReport(collector, { year, name: options.name ?? firstNameFromGit() });
   if (built.totals.activeDays === 0) {
     fail(`No Claude Code activity found for ${year} in ${projectsRoot}. Try --year ${year - 1}, or --demo to see the page.`);
   }
   return built;
+}
+
+function firstNameFromGit() {
+  try {
+    const fullName = execFileSync('git', ['config', '--global', 'user.name'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return fullName.trim().split(/\s+/)[0] || null;
+  } catch {
+    return null;
+  }
 }
 
 function claudeConfigFolder() {

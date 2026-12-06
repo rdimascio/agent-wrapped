@@ -1,5 +1,6 @@
 import { isHeadless } from './collect.mjs';
-import { choosePersona } from './persona.mjs';
+import { choosePersona, personaCode } from './persona.mjs';
+import { PRICES_SOURCE } from './pricing.mjs';
 
 const WORDS_PER_TOKEN = 0.75;
 const WORDS_PER_NOVEL = 90_000;
@@ -25,12 +26,13 @@ const LANGUAGE_BY_EXTENSION = {
  * Turns a collector's running totals into the one JSON document the story
  * page reads. Every number on the page comes from this object.
  */
-export function buildReport(collector, { year, redact = false, now = new Date() }) {
+export function buildReport(collector, { year, name = null, redact = false, now = new Date() }) {
   const { totals } = collector;
   const sessions = [...collector.sessions.values()].filter((session) => session.hasOwnRows);
   const projects = projectTotals(sessions);
   const tokens = tokenTotals(collector.tokensByModel);
   const activeMs = sum(sessions, (session) => session.activeMs);
+  const wallClockMs = unionMs(sessions.flatMap((session) => session.busySpans));
   const promptDays = sortedDayKeys(collector.days, (day) => day.prompts > 0);
   const activeDays = sortedDayKeys(collector.days, (day) => day.prompts + day.toolCalls + day.replies > 0);
   const toolRanking = ranked(collector.toolCalls);
@@ -39,6 +41,7 @@ export function buildReport(collector, { year, redact = false, now = new Date() 
   const report = {
     meta: {
       year,
+      name,
       generatedAt: now.toISOString(),
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       transcriptsRead: totals.transcriptsRead,
@@ -53,6 +56,8 @@ export function buildReport(collector, { year, redact = false, now = new Date() 
       toolCalls: totals.toolCalls,
       toolErrors: totals.toolErrors,
       activeMs,
+      wallClockMs,
+      averageParallelSessions: wallClockMs === 0 ? 0 : activeMs / wallClockMs,
       thinkingMs: totals.thinkingMs,
       activeDays: activeDays.length,
       promptDays: promptDays.length,
@@ -97,6 +102,23 @@ export function buildReport(collector, { year, redact = false, now = new Date() 
       pullRequests: collector.pullRequests.size,
       topRepository: topRepositoryOf(collector.pullRequests),
     },
+    value: valueOf(collector.tokensByModel, totals.unpricedReplies, activeDays.length),
+    receipts: {
+      pleases: totals.pleases,
+      thanks: totals.thanks,
+      absolutelyRight: totals.absolutelyRight,
+      interrupts: totals.interrupts,
+      pushbacks: totals.pushbacks,
+      commits: totals.commits,
+      pushes: totals.pushes,
+      curses: totals.curses,
+      questions: totals.questions,
+    },
+    firstPrompt: collector.firstPrompt && {
+      date: dayKeyOf(new Date(collector.firstPrompt.ms)),
+      text: collector.firstPrompt.text,
+      project: collector.firstPrompt.project,
+    },
     words: {
       medianPromptWords: median(collector.promptWordCounts),
       questions: totals.questions,
@@ -111,8 +133,41 @@ export function buildReport(collector, { year, redact = false, now = new Date() 
     },
   };
 
-  report.persona = choosePersona(personaSignals(report, toolRanking));
+  const signals = personaSignals(report, toolRanking, sessions);
+  report.persona = { ...choosePersona(signals), ...personaCode(signals) };
   return redact ? redactReport(report) : report;
+}
+
+function valueOf(tokensByModel, unpricedReplies, activeDayCount) {
+  const byModel = [...tokensByModel.entries()]
+    .map(([id, modelTokens]) => ({ label: modelLabel(id), usd: modelTokens.costUsd }))
+    .filter((model) => model.usd > 0)
+    .sort((a, b) => b.usd - a.usd);
+  const apiListPriceUsd = sum(byModel, (model) => model.usd);
+  return {
+    apiListPriceUsd,
+    perActiveDayUsd: activeDayCount === 0 ? 0 : apiListPriceUsd / activeDayCount,
+    byModel: byModel.slice(0, TOP_LIST_SIZE),
+    unpricedReplies,
+    source: PRICES_SOURCE,
+  };
+}
+
+/** Total time covered by at least one span: parallel sessions count once. */
+export function unionMs(spans) {
+  const sorted = spans.filter((span) => span.endMs > span.startMs).sort((a, b) => a.startMs - b.startMs);
+  let total = 0;
+  let current = null;
+  for (const span of sorted) {
+    if (current && span.startMs <= current.endMs) {
+      current.endMs = Math.max(current.endMs, span.endMs);
+      continue;
+    }
+    if (current) total += current.endMs - current.startMs;
+    current = { ...span };
+  }
+  if (current) total += current.endMs - current.startMs;
+  return total;
 }
 
 // Older Claude Code versions keep subagent rows inside the session file, so no subagent transcript exists to count.
@@ -120,17 +175,22 @@ function subagentRunsOf(totals) {
   return Math.max(totals.subagentRuns, totals.agentToolCalls);
 }
 
-function personaSignals(report, toolRanking) {
+function personaSignals(report, toolRanking, sessions) {
   const toolCount = (names) => sum(toolRanking.filter((tool) => names.includes(tool.name)), (tool) => tool.count);
   const promptsByHour = report.rhythm.promptsByHour;
   const promptsBetween = (fromHour, toHour) =>
     sum(promptsByHour.map((count, hour) => ({ count, hour })).filter(({ hour }) => hour >= fromHour && hour < toHour), ({ count }) => count);
   const share = (part, whole) => (whole === 0 ? 0 : part / whole);
+  const sessionsWithPrompts = sessions.filter((session) => session.prompts > 0);
 
   return {
     sessions: report.totals.sessions,
     subagentRuns: report.fleet.subagentRuns,
     peakSessionsInOneHour: report.fleet.peakSessionsInOneHour?.sessions ?? 0,
+    averageParallelSessions: report.totals.averageParallelSessions,
+    medianSessionMinutes: median(sessionsWithPrompts.map((session) => session.activeMs / 60_000)),
+    medianPromptWords: report.words.medianPromptWords,
+    eveningPromptShare: share(promptsBetween(20, 24) + promptsBetween(0, 5), report.totals.prompts),
     nightPromptShare: share(promptsBetween(22, 24) + promptsBetween(0, 5), report.totals.prompts),
     dawnPromptShare: share(promptsBetween(5, 9), report.totals.prompts),
     shellShare: share(toolCount(['Bash']), report.totals.toolCalls),
@@ -304,7 +364,8 @@ export function redactReport(report) {
   const isBuiltInTool = (tool) => !tool.name.startsWith('mcp__');
   return {
     ...report,
-    meta: { ...report.meta, redacted: true },
+    meta: { ...report.meta, name: null, redacted: true },
+    firstPrompt: null,
     tools: report.tools.map((tool) => (isBuiltInTool(tool) ? tool : { ...tool, name: 'mcp', label: 'An MCP tool' })),
     projects: report.projects.map((project, index) => ({ ...project, name: projectAlias(index) })),
     longestSession: report.longestSession && { ...report.longestSession, title: null, project: null },
