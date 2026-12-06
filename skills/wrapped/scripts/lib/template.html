@@ -1,27 +1,24 @@
 <title>Claude Code Wrapped</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Martian+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Martian+Mono:wght@400..700&display=swap">
 <style>
-/* Layout: one 9:16 screen centred on a quiet page; every slide is a full-bleed ANSI colour field that carries one block-cell numeral. */
+/* Layout: one 9:16 story screen centred on a quiet page. Each slide is a colour field with one sentence, one hero, one wry line, and a pixel graphic in its lower third. */
 :root {
-  --page: #e9e7e1;
-  --page-ink: #1a1920;
-  --ansi-black: #16151b;
-  --ansi-white: #f2efe7;
-  --ansi-red: #f0452e;
-  --ansi-yellow: #ffc62b;
-  --ansi-green: #a3e45c;
-  --ansi-blue: #2238f0;
-  --ansi-magenta: #c2218a;
-  --ansi-cyan: #1cc4c0;
-  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --page: #e8e4dc;
+  --page-ink: #16151b;
+  --font-display: "Unbounded", "Arial Black", "Helvetica Neue", system-ui, sans-serif;
+  --font-text: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sheet-bg: #121116;
+  --sheet-ink: #f6f2ea;
+  --sheet-soft: #a29fab;
+  --sheet-line: #2b2a32;
   --slide-seconds: 9s;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --page: #0f0e13; --page-ink: #eceae4; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --page: #0d0c11; --page-ink: #ecE8e0; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --page: #0f0e13; --page-ink: #eceae4; color-scheme: dark; }
+:root[data-theme="dark"] { --page: #0d0c11; --page-ink: #ece8e0; color-scheme: dark; }
 
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -34,25 +31,26 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   background: var(--page);
   color: var(--page-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
 
-.tone-blue { --field: var(--ansi-blue); --ink: var(--ansi-white); }
-.tone-yellow { --field: var(--ansi-yellow); --ink: var(--ansi-black); }
-.tone-red { --field: var(--ansi-red); --ink: var(--ansi-black); }
-.tone-cyan { --field: var(--ansi-cyan); --ink: var(--ansi-black); }
-.tone-magenta { --field: var(--ansi-magenta); --ink: var(--ansi-white); }
-.tone-green { --field: var(--ansi-green); --ink: var(--ansi-black); }
-.tone-black { --field: var(--ansi-black); --ink: var(--ansi-white); }
-.tone-white { --field: var(--ansi-white); --ink: var(--ansi-black); }
+/* Tones: field, ink, and one accent with the colour that reads on it. */
+.tone-blue { --field: #2b3ff2; --ink: #f6f2ea; --accent: #ffd23f; --accent-ink: #16151b; }
+.tone-yellow { --field: #ffd23f; --ink: #16151b; --accent: #2b3ff2; --accent-ink: #f6f2ea; }
+.tone-red { --field: #ff5636; --ink: #16151b; --accent: #fff2d9; --accent-ink: #16151b; }
+.tone-cyan { --field: #22c7b8; --ink: #16151b; --accent: #7b3cf0; --accent-ink: #f6f2ea; }
+.tone-magenta { --field: #d02f86; --ink: #f6f2ea; --accent: #ffd23f; --accent-ink: #16151b; }
+.tone-green { --field: #b4ec50; --ink: #16151b; --accent: #7b3cf0; --accent-ink: #f6f2ea; }
+.tone-black { --field: #16151b; --ink: #f6f2ea; --accent: #ff5636; --accent-ink: #16151b; }
+.tone-white { --field: #f2ede3; --ink: #16151b; --accent: #ff5636; --accent-ink: #16151b; }
+.tone-purple { --field: #7b3cf0; --ink: #f6f2ea; --accent: #b4ec50; --accent-ink: #16151b; }
 
-.screen, .sheet {
-  --soft: color-mix(in srgb, var(--ink) 74%, var(--field));
-  --ghost: color-mix(in srgb, var(--ink) 8%, var(--field));
-  --mid: color-mix(in srgb, var(--ink) 42%, var(--field));
-}
 .screen {
+  --soft: color-mix(in srgb, var(--ink) 72%, var(--field));
+  --mid: color-mix(in srgb, var(--ink) 40%, var(--field));
+  --ghost: color-mix(in srgb, var(--ink) 9%, var(--field));
   position: relative;
   height: 100%;
   max-height: 900px;
@@ -68,127 +66,101 @@ body {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+.notched {
+  clip-path: polygon(0.9cqw 0, calc(100% - 0.9cqw) 0, calc(100% - 0.9cqw) 0.9cqw, 100% 0.9cqw, 100% calc(100% - 0.9cqw), calc(100% - 0.9cqw) calc(100% - 0.9cqw), calc(100% - 0.9cqw) 100%, 0.9cqw 100%, 0.9cqw calc(100% - 0.9cqw), 0 calc(100% - 0.9cqw), 0 0.9cqw, 0.9cqw 0.9cqw);
+}
 
-/* Chrome: progress ticks and the two control rows. They sit above the slides so their buttons take the click. */
-.ticks, .bar { z-index: 2; }
-.ticks { position: absolute; inset: 4cqw 5cqw auto; display: flex; gap: 0.9cqw; }
-.tick { flex: 1; height: 0.9cqw; min-height: 3px; background: var(--ghost); overflow: hidden; }
+/* Layers, bottom to top: pixel art, slides, grain and light, slide wipe, chrome, sheets. */
+.art-canvas, .wipe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.art-canvas { z-index: 0; }
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 75% at 15% -5%, rgb(255 255 255 / 0.16), transparent 60%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
+.wipe-canvas { z-index: 3; }
+
+.ticks { position: absolute; inset: 3.4cqw 4.4cqw auto; z-index: 4; display: flex; gap: 0.8cqw; }
+.tick { flex: 1; height: 0.75cqw; min-height: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); overflow: hidden; }
 .tick i { display: block; height: 100%; width: 0; background: var(--ink); }
 .tick.is-done i { width: 100%; }
 .tick.is-live i { animation: tick-fill var(--slide-seconds) linear forwards; }
 .screen.is-paused .tick.is-live i { animation-play-state: paused; }
 @keyframes tick-fill { to { width: 100%; } }
 
-.bar { position: absolute; left: 5cqw; right: 5cqw; display: flex; align-items: center; justify-content: space-between; font: 500 2.6cqw/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
-.bar-top { top: 7cqw; }
-.bar-bottom { bottom: 4.5cqw; }
-.bar button {
-  appearance: none;
-  border: 1px solid var(--mid);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  padding: 1.6cqw 2.6cqw;
-  cursor: pointer;
-}
-.bar button:hover { background: var(--ghost); }
-.bar button:disabled { opacity: 0.35; cursor: default; }
-.bar-group { display: flex; gap: 1.6cqw; }
-.bar button.is-primary { background: var(--ink); border-color: var(--ink); color: var(--field); }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* Share sheet: covers the screen, shows the card that will be posted and the ways to post it. */
-.sheet {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  box-sizing: border-box;
-  padding: 5cqw 6cqw;
-  display: flex;
-  flex-direction: column;
-  gap: 3cqw;
-  background: var(--field);
-  color: var(--ink);
-  cursor: default;
-}
-.sheet-head { display: flex; align-items: center; justify-content: space-between; font: 500 2.6cqw/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
-.sheet-preview { flex: 1; min-height: 0; }
-.sheet-preview canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
-.sheet-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; }
-.sheet button, .sheet a {
-  appearance: none;
-  box-sizing: border-box;
-  border: 1px solid var(--mid);
-  background: transparent;
-  color: inherit;
-  font: 500 2.6cqw/1 var(--font-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-align: center;
-  text-decoration: none;
-  padding: 2.6cqw 2cqw;
-  cursor: pointer;
-}
-.sheet button:hover, .sheet a:hover { background: var(--ghost); }
-.sheet button[aria-pressed="true"], .sheet button.is-primary { background: var(--ink); border-color: var(--ink); color: var(--field); }
-.sheet-head button { padding: 1.6cqw 2.6cqw; }
-.sheet-status { margin: 0; min-height: 1.6em; font: 500 3cqw/1.4 var(--font-display); }
+.top { position: absolute; top: 6.4cqw; left: 4.4cqw; right: 4.4cqw; z-index: 4; display: flex; align-items: center; justify-content: space-between; }
+.wordmark { font: 600 2.5cqw/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.wordmark b { color: var(--accent); font-weight: 700; }
+.top-actions { display: flex; gap: 1.6cqw; }
+.icon { appearance: none; border: 0; width: 8.4cqw; height: 8.4cqw; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); cursor: pointer; padding: 0; }
+.icon svg { width: 4.4cqw; height: 4.4cqw; }
+.icon:hover { background: color-mix(in srgb, var(--ink) 24%, transparent); }
+button:focus-visible, a:focus-visible { outline: none; box-shadow: inset 0 0 0 0.8cqw var(--accent); }
 
 /* Slides. */
-.slide {
-  position: absolute;
-  inset: 0;
-  box-sizing: border-box;
-  padding: 17cqw 7cqw 16cqw;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 4cqw;
-}
-.slide-core { display: flex; flex-direction: column; gap: 4.2cqw; min-width: 0; }
-.cmd { margin: 0; font: 500 2.9cqw/1.35 var(--font-mono); color: var(--soft); overflow-wrap: anywhere; }
-.cmd::before { content: "$ "; color: var(--ink); }
-.lede { margin: 0; font: 700 9cqw/1 var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
-.lede-small { font-size: 6.2cqw; font-weight: 600; letter-spacing: -0.015em; }
-.mega { margin: 0; font: 800 17cqw/0.92 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; overflow-wrap: anywhere; }
-.unit { margin: 0; font: 600 5cqw/1.1 var(--font-display); letter-spacing: -0.01em; }
-.note { margin: 0; max-width: 31ch; font: 500 4.1cqw/1.32 var(--font-display); text-wrap: pretty; }
-.fine { margin: 0; font: 400 2.55cqw/1.6 var(--font-mono); color: var(--soft); text-wrap: pretty; }
-.quote { margin: 0; font: 600 5.6cqw/1.12 var(--font-display); letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
+.slide { position: absolute; inset: 0; z-index: 1; box-sizing: border-box; padding: 18cqw 7cqw 7cqw; display: flex; flex-direction: column; justify-content: space-between; gap: 4cqw; }
+.slide-body { display: flex; flex-direction: column; gap: 3.6cqw; min-width: 0; }
+.slide[data-layout="center"] .slide-body { margin-block: auto; }
+.slide-foot { display: flex; flex-direction: column; align-items: center; gap: 2.6cqw; }
+.kicker { margin: 0; font: 500 2.7cqw/1.3 var(--font-mono); color: var(--soft); overflow-wrap: anywhere; }
+.kicker::before { content: "$ "; color: var(--ink); }
+.say { margin: 0; font: 700 6.4cqw/1.12 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.say-xl { font-size: 9.4cqw; line-height: 1.04; letter-spacing: -0.03em; }
+.say em, .quip em, .unit em { font-style: normal; color: var(--accent); }
+.mega { margin: 0; font: 900 var(--mega, 13.5cqw)/0.98 var(--font-display); letter-spacing: -0.045em; text-wrap: balance; }
+.unit { margin: 0; font: 700 5.6cqw/1.1 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+.quip { margin: 0; max-width: 33ch; font: 500 4.3cqw/1.34 var(--font-text); text-wrap: pretty; }
+.tiny { margin: 0; font: 400 2.4cqw/1.55 var(--font-mono); color: var(--soft); text-wrap: pretty; }
+.quote { margin: 0; font: 700 5cqw/1.15 var(--font-text); letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.hello { margin: 0; font: 600 3cqw/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
 
-/* Block numeral: a dot-matrix of square cells, lit cells form the glyphs. */
-.block { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0.45cqw; width: min(100%, calc(var(--cols) * 5.2cqw)); }
+/* Hero numerals: a dot-matrix of square cells. */
+.block { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0.5cqw; width: min(100%, calc(var(--cols) * 6.4cqw)); }
 .block i { aspect-ratio: 1; background: var(--ghost); }
 .block i.on { background: var(--ink); }
+.block.is-accent i.on { background: var(--accent); }
 
-.slide.is-live .slide-core > * { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.slide.is-live .slide-core > :nth-child(2) { animation-delay: 0.07s; }
-.slide.is-live .slide-core > :nth-child(3) { animation-delay: 0.14s; }
-.slide.is-live .slide-core > :nth-child(4) { animation-delay: 0.21s; }
-.slide.is-live .slide-core > :nth-child(n + 5) { animation-delay: 0.28s; }
-@keyframes rise { from { opacity: 0; transform: translateY(2.4cqw); } }
+.slide.is-live .slide-body > *, .slide.is-live .slide-foot { animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.slide.is-live .slide-body > :nth-child(2) { animation-delay: 0.08s; }
+.slide.is-live .slide-body > :nth-child(3) { animation-delay: 0.16s; }
+.slide.is-live .slide-body > :nth-child(4) { animation-delay: 0.3s; }
+.slide.is-live .slide-body > :nth-child(n + 5) { animation-delay: 0.45s; }
+.slide.is-live .slide-foot { animation-delay: 0.6s; }
+@keyframes rise { from { opacity: 0; transform: translateY(2.6cqw); } }
 
-/* Ranked and unranked value rows. */
-.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3cqw; counter-reset: place; }
-.rows li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 2.6cqw; row-gap: 1.3cqw; align-items: baseline; counter-increment: place; }
-.rows.is-ranked li::before { content: counter(place); font: 500 2.7cqw/1 var(--font-mono); color: var(--soft); min-width: 2.4cqw; }
-.rows:not(.is-ranked) li { grid-template-columns: minmax(0, 1fr) auto; }
-.row-name { font: 700 5.3cqw/1.05 var(--font-display); letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row-value { font: 500 3cqw/1 var(--font-mono); font-variant-numeric: tabular-nums; }
-.row-track { grid-column: 1 / -1; height: 1.5cqw; background: var(--ghost); }
-.row-track i { display: block; height: 100%; width: max(2px, calc(var(--share) * 100%)); background: var(--ink); }
-.rows.is-ranked .row-track { grid-column: 2 / -1; }
+/* Buttons. */
+.pill { appearance: none; border: 0; background: var(--ink); color: var(--field); font: 700 3.6cqw/1 var(--font-text); padding: 3cqw 5.4cqw; cursor: pointer; display: inline-flex; align-items: center; gap: 2cqw; text-decoration: none; }
+.pill svg { width: 3.8cqw; height: 3.8cqw; }
+.pill.is-accent { background: var(--accent); color: var(--accent-ink); }
+.pill.is-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 0.45cqw var(--mid); }
+.pill.is-big { font-size: 4.8cqw; padding: 3.8cqw 7cqw; }
+.text-button { appearance: none; border: 0; background: none; color: inherit; font: 500 2.8cqw/1 var(--font-mono); text-decoration: underline; text-underline-offset: 0.6cqw; cursor: pointer; padding: 1.4cqw 0; }
+.slide.is-live .pill.is-big { animation: start-glow 1.6s steps(2, jump-none) infinite; }
+@keyframes start-glow { 50% { filter: brightness(1.12); } }
 
-/* 24-hour histogram. */
-.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 0.8cqw; align-items: end; height: 36cqw; }
+/* Type stacks: ranked names as big labels, largest first. */
+.stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.8cqw; }
+.stack li { display: grid; grid-template-columns: 4.6cqw minmax(0, 1fr) auto; align-items: center; column-gap: 2cqw; }
+.stack .rank { font: 500 2.7cqw/1 var(--font-mono); color: var(--soft); }
+.stack .label { justify-self: start; max-width: 100%; box-sizing: border-box; background: var(--ink); color: var(--field); font: 800 var(--fs)/1 var(--font-display); letter-spacing: -0.03em; padding: 0.2em 0.34em 0.24em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stack:not(.is-plain) li:first-child .label { background: var(--accent); color: var(--accent-ink); }
+.stack .count { font: 500 2.7cqw/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 1.6cqw; margin: 0; padding: 0; list-style: none; }
+.chips li { background: var(--ink); color: var(--field); font: 800 var(--fs)/1 var(--font-display); letter-spacing: -0.03em; padding: 0.2em 0.34em 0.24em; }
+.chips li:first-child { background: var(--accent); color: var(--accent-ink); }
+
+/* Hour histogram and calendar. */
+.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 0.8cqw; align-items: end; height: 34cqw; }
 .hours i { height: max(2px, calc(var(--h) * 100%)); background: var(--mid); }
-.hours i.is-peak { background: var(--ink); }
-.hours-axis { display: grid; grid-template-columns: repeat(24, 1fr); gap: 0.8cqw; margin-top: 1.6cqw; font: 400 2.4cqw/1 var(--font-mono); color: var(--soft); }
+.hours i.is-peak { background: var(--accent); }
+.hours-axis { display: grid; grid-template-columns: repeat(24, 1fr); gap: 0.8cqw; margin-top: 1.6cqw; font: 400 2.3cqw/1 var(--font-mono); color: var(--soft); }
 .hours-axis span { grid-column: span 6; }
-
-/* Calendar heat map: one column per week, Sunday on top. */
 .heat-wrap { width: min(100%, calc(var(--weeks) * 5cqw)); }
 .heat, .heat-months { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5cqw; }
 .heat { grid-template-rows: repeat(7, auto); }
@@ -198,137 +170,169 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 .heat i[data-level="2"] { background: color-mix(in srgb, var(--ink) 52%, var(--field)); }
 .heat i[data-level="3"] { background: color-mix(in srgb, var(--ink) 76%, var(--field)); }
 .heat i[data-level="4"] { background: var(--ink); }
-.heat-months { grid-template-columns: repeat(var(--weeks), 1fr); grid-auto-flow: row; margin-bottom: 1.4cqw; font: 400 2.4cqw/1 var(--font-mono); color: var(--soft); }
+.heat i.is-streak { box-shadow: inset 0 0 0 0.5cqw var(--accent); }
+.heat-months { grid-template-columns: repeat(var(--weeks), 1fr); grid-auto-flow: row; margin-bottom: 1.4cqw; font: 400 2.3cqw/1 var(--font-mono); color: var(--soft); }
 .heat-months span { white-space: nowrap; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 1.6cqw; margin: 0; padding: 0; list-style: none; }
-.chips li { border: 1px solid var(--mid); padding: 1.3cqw 2.4cqw; font: 500 3cqw/1 var(--font-mono); }
-
-/* Summary. */
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5cqw; margin: 0; background: var(--ink); border: 0.5cqw solid var(--ink); }
-.tiles div { background: var(--field); padding: 3.2cqw 3.4cqw; display: flex; flex-direction: column; gap: 1.2cqw; }
-.tiles dt { order: 2; font: 400 2.4cqw/1.3 var(--font-mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.04em; }
-.tiles dd { margin: 0; font: 800 8.6cqw/0.95 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
-.facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4cqw; row-gap: 1.7cqw; align-items: baseline; }
-.facts dt { font: 400 2.4cqw/1.3 var(--font-mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.04em; }
-.facts dd { margin: 0; font: 700 4.2cqw/1.1 var(--font-display); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.actions { display: flex; gap: 2cqw; }
-.actions button { appearance: none; border: 0; background: var(--ink); color: var(--field); font: 600 3cqw/1 var(--font-mono); letter-spacing: 0.03em; text-transform: uppercase; padding: 3cqw 4cqw; cursor: pointer; }
-.actions button.is-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--mid); }
-.copy-fallback { width: 100%; box-sizing: border-box; font: 400 2.6cqw/1.5 var(--font-mono); background: var(--ghost); color: var(--ink); border: 0; padding: 2cqw; resize: none; }
-
-/* Canvas layers: an idle pixel field under the slides, and the pixel wipe between slides above them. */
-.field-canvas, .wipe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.wipe-canvas { z-index: 1; }
-
-/* Cover. */
-.cover-hello { margin: 0; font: 500 3.2cqw/1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
-.start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3cqw; }
-.start { appearance: none; border: 0; background: var(--ink); color: var(--field); font: 700 4.6cqw/1 var(--font-display); padding: 3.6cqw 5.6cqw; cursor: pointer; display: inline-flex; align-items: center; gap: 2.4cqw; }
-.start::before { content: ""; width: 0; height: 0; border-left: 2.6cqw solid currentColor; border-top: 1.6cqw solid transparent; border-bottom: 1.6cqw solid transparent; }
-.start-quiet { appearance: none; border: 0; background: none; color: inherit; font: 500 2.8cqw/1 var(--font-mono); text-decoration: underline; text-underline-offset: 0.6cqw; cursor: pointer; padding: 1.6cqw 0; }
-.slide.is-live .start { animation: start-pulse 1.6s steps(2, jump-none) infinite; }
-@keyframes start-pulse { 50% { box-shadow: 0 0 0 1.2cqw var(--ghost); } }
-
-/* Typed text: the first prompt prints one character at a time behind a block cursor. */
-.typed { margin: 0; font: 500 5cqw/1.35 var(--font-mono); overflow-wrap: anywhere; min-height: 4lh; }
-.typed::after { content: ""; display: inline-block; width: 0.6em; height: 1.05em; margin-left: 0.08em; vertical-align: -0.15em; background: var(--ink); animation: cursor-blink 1s steps(2, jump-none) infinite; }
+/* Typed first prompt. */
+.typed { margin: 0; font: 500 5.6cqw/1.35 var(--font-mono); overflow-wrap: anywhere; min-height: 4lh; }
+.typed::after { content: ""; display: inline-block; width: 0.6em; height: 1.05em; margin-left: 0.08em; vertical-align: -0.15em; background: var(--accent); animation: cursor-blink 1s steps(2, jump-none) infinite; }
 @keyframes cursor-blink { 50% { opacity: 0; } }
-.meta-line { margin: 0; font: 500 2.8cqw/1.4 var(--font-mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
 
 /* Quiz. */
-.choices { display: grid; gap: 2.4cqw; }
-.choice { appearance: none; text-align: left; border: 0.5cqw solid var(--ink); background: transparent; color: var(--ink); font: 800 9cqw/1 var(--font-display); letter-spacing: -0.03em; padding: 3cqw 4cqw; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; }
-.choice small { font: 500 2.6cqw/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
-.choice:hover:not(:disabled) { background: var(--ghost); }
-.choice.is-right { background: var(--ink); color: var(--field); }
-.choice.is-wrong { opacity: 0.35; text-decoration: line-through; text-decoration-thickness: 0.8cqw; }
+.choices { display: grid; gap: 2.2cqw; }
+.choice { appearance: none; text-align: left; border: 0; background: color-mix(in srgb, var(--ink) 14%, transparent); color: var(--ink); font: 800 9cqw/1 var(--font-display); letter-spacing: -0.04em; padding: 3.2cqw 4.4cqw; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; }
+.choice small { font: 500 2.5cqw/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.choice:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 24%, transparent); }
+.choice.is-right { background: var(--accent); color: var(--accent-ink); }
+.choice.is-wrong { opacity: 0.4; text-decoration: line-through; text-decoration-thickness: 0.8cqw; }
 .choice:disabled { cursor: default; }
-.quiz-result { margin: 0; min-height: 1.4em; font: 700 5cqw/1.2 var(--font-display); }
+.quiz-result { margin: 0; min-height: 1.4em; font: 700 5cqw/1.2 var(--font-display); letter-spacing: -0.02em; }
 
 /* Receipt: thermal paper with a torn edge, printed when the slide arrives. */
 .receipt-wrap { overflow: hidden; padding-bottom: 2cqw; }
 .receipt {
-  --paper: #fbf8f1;
-  --paper-ink: #16151b;
-  background: var(--paper);
-  color: var(--paper-ink);
+  background: #fbf8f1;
+  color: #16151b;
   padding: 5cqw 5.4cqw 7cqw;
-  font: 500 3.1cqw/1.35 var(--font-mono);
+  font: 500 3.1cqw/1.4 var(--font-mono);
   font-variant-numeric: tabular-nums;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4cqw), 95% 100%, 90% calc(100% - 2.4cqw), 85% 100%, 80% calc(100% - 2.4cqw), 75% 100%, 70% calc(100% - 2.4cqw), 65% 100%, 60% calc(100% - 2.4cqw), 55% 100%, 50% calc(100% - 2.4cqw), 45% 100%, 40% calc(100% - 2.4cqw), 35% 100%, 30% calc(100% - 2.4cqw), 25% 100%, 20% calc(100% - 2.4cqw), 15% 100%, 10% calc(100% - 2.4cqw), 5% 100%, 0 calc(100% - 2.4cqw));
+  transform: rotate(-1.2deg);
 }
-.slide.is-live .receipt { animation: receipt-print 1.1s steps(14, end) backwards; }
-@keyframes receipt-print { from { transform: translateY(-100%); } }
-.receipt-title { text-align: center; font-weight: 600; letter-spacing: 0.12em; }
-.receipt-sub { text-align: center; opacity: 0.7; margin-bottom: 3cqw; }
+.slide.is-live .receipt { animation: receipt-print 1.2s steps(16, end) backwards; }
+@keyframes receipt-print { from { transform: translateY(-100%) rotate(-1.2deg); } }
+.receipt-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; }
+.receipt-sub { text-align: center; opacity: 0.65; margin-bottom: 3cqw; }
 .receipt-line { display: flex; gap: 1.6cqw; align-items: baseline; }
 .receipt-line span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .receipt-line .leader { flex: 1; border-bottom: 0.4cqw dotted currentColor; transform: translateY(-0.8cqw); min-width: 2cqw; }
 .receipt-rule { border-top: 0.4cqw dashed currentColor; margin: 2.4cqw 0; }
 .receipt-total { font-weight: 700; font-size: 3.6cqw; }
-.receipt-foot { text-align: center; margin-top: 3cqw; letter-spacing: 0.12em; opacity: 0.75; }
+.receipt-foot { text-align: center; margin-top: 3cqw; letter-spacing: 0.14em; opacity: 0.7; }
 
-/* Persona code. */
+/* Persona. */
 .code-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6cqw; }
-.code-tiles div { border: 0.5cqw solid var(--ink); padding: 2cqw 0 1.6cqw; display: grid; justify-items: center; gap: 0.8cqw; }
-.code-tiles b { font: 800 11cqw/0.9 var(--font-display); }
-.code-tiles span { font: 500 2.3cqw/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.code-tiles div { background: var(--ink); color: var(--field); padding: 2.4cqw 0 1.8cqw; display: grid; justify-items: center; gap: 1cqw; }
+.code-tiles div:first-child { background: var(--accent); color: var(--accent-ink); }
+.code-tiles b { font: 900 11cqw/0.9 var(--font-display); }
+.code-tiles span { font: 500 2.1cqw/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
 .traits { list-style: none; margin: 0; padding: 0; display: grid; gap: 2cqw; }
-.traits li { display: grid; grid-template-columns: 18cqw 1fr 18cqw; align-items: center; gap: 2cqw; font: 500 2.5cqw/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.traits li { display: grid; grid-template-columns: 17cqw 1fr 19cqw; align-items: center; gap: 2cqw; font: 500 2.4cqw/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
 .traits li span:last-child { text-align: right; }
 .traits li span.is-winner { font-weight: 700; color: var(--ink); }
 .traits li span:not(.is-winner) { color: var(--soft); }
-.trait-track { position: relative; height: 1.2cqw; background: var(--ghost); }
-.trait-track i { position: absolute; top: 50%; left: var(--at); width: 3cqw; height: 3cqw; translate: -50% -50%; background: var(--ink); }
+.trait-track { position: relative; height: 1.1cqw; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.trait-track i { position: absolute; top: 50%; left: var(--at); width: 3cqw; height: 3cqw; translate: -50% -50%; background: var(--accent); }
+
+/* Summary poster. */
+.poster { border: 0.6cqw solid var(--ink); padding: 4.6cqw; display: grid; gap: 3.6cqw; background: var(--field); position: relative; }
+.poster-head { display: flex; justify-content: space-between; font: 600 2.4cqw/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.poster-title { margin: 0; font: 800 7.2cqw/1.02 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
+.poster-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4cqw 4cqw; margin: 0; }
+.poster-stats div { display: flex; flex-direction: column-reverse; gap: 0.8cqw; }
+.poster-stats dt { font: 500 2.3cqw/1.2 var(--font-mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
+.poster-stats dd { margin: 0; font: 800 7.6cqw/1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.poster-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; }
+.poster-lists h3 { margin: 0 0 1.6cqw; font: 500 2.3cqw/1.2 var(--font-mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
+.poster-lists ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1cqw; font: 600 3.8cqw/1.15 var(--font-text); }
+.poster-lists li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster-lists li span { font: 500 2.6cqw/1 var(--font-mono); color: var(--soft); margin-right: 1.4cqw; }
+.poster-persona { border-top: 0.45cqw solid var(--ink); padding-top: 3cqw; display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; }
+.poster-persona b { font: 800 5.2cqw/1.05 var(--font-display); letter-spacing: -0.03em; }
+.poster-persona span { font: 700 4.4cqw/1 var(--font-mono); letter-spacing: 0.2em; color: var(--accent); }
+.summary-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 2cqw; }
+
+/* Sheets: share and "how we counted". They keep one dark look on every slide, like a system sheet. */
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  padding: 5cqw 6cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 3.4cqw;
+  background: var(--sheet-bg);
+  color: var(--sheet-ink);
+  cursor: default;
+  --accent: #ffd23f;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; font: 700 4.2cqw/1 var(--font-display); letter-spacing: -0.02em; }
+.sheet .icon { background: #24232b; color: var(--sheet-ink); }
+.sheet-preview { flex: 1; min-height: 0; position: relative; }
+.sheet-preview canvas { position: absolute; inset: 0; margin: auto; display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: 0 2cqw 6cqw rgb(0 0 0 / 0.5); }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; background: #24232b; padding: 0.8cqw; gap: 0.8cqw; }
+.segmented button { appearance: none; border: 0; background: transparent; color: var(--sheet-soft); font: 600 3cqw/1 var(--font-text); padding: 2.4cqw; cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--sheet-ink); color: var(--sheet-bg); }
+.share-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(13cqw, 1fr)); gap: 2cqw; }
+.share-target { appearance: none; border: 0; background: none; color: var(--sheet-ink); display: grid; justify-items: center; gap: 1.4cqw; font: 500 2.5cqw/1.1 var(--font-text); text-decoration: none; cursor: pointer; padding: 0; text-align: center; }
+.share-target .disc { width: 12cqw; height: 12cqw; display: grid; place-items: center; background: #24232b; font: 800 4cqw/1 var(--font-display); }
+.share-target .disc svg { width: 5.2cqw; height: 5.2cqw; }
+.share-target.is-primary .disc { background: var(--accent); color: #16151b; }
+.share-target:hover .disc { background: #33323b; }
+.share-target.is-primary:hover .disc { background: #ffdd66; }
+.sheet-status { margin: 0; min-height: 1.4em; font: 500 3cqw/1.4 var(--font-text); text-align: center; }
+.sheet-fine { margin: 0; font: 400 2.3cqw/1.5 var(--font-mono); color: var(--sheet-soft); text-align: center; }
+.copy-fallback { width: 100%; box-sizing: border-box; font: 400 2.6cqw/1.5 var(--font-mono); background: #24232b; color: var(--sheet-ink); border: 0; padding: 2cqw; resize: none; }
+.method-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 3cqw; overflow-y: auto; min-height: 0; }
+.method-list li { display: grid; gap: 1cqw; }
+.method-list b { font: 700 3.4cqw/1.2 var(--font-display); letter-spacing: -0.01em; }
+.method-list span { font: 400 3.2cqw/1.45 var(--font-text); color: #d6d2dc; }
 
 @media (prefers-reduced-motion: reduce) {
   .screen { transition: none; }
   .tick.is-live i { animation: none; width: 100%; }
-  .slide.is-live .slide-core > *, .slide.is-live .receipt, .slide.is-live .start, .typed::after { animation: none; }
+  .slide.is-live .slide-body > *, .slide.is-live .slide-foot, .slide.is-live .receipt, .slide.is-live .pill.is-big, .typed::after { animation: none; }
 }
 </style>
 
 <main class="screen tone-blue" id="screen" aria-roledescription="carousel" aria-label="Claude Code Wrapped">
-  <canvas class="field-canvas" id="field-canvas" aria-hidden="true"></canvas>
+  <canvas class="art-canvas" id="art-canvas" aria-hidden="true"></canvas>
   <div class="ticks" id="ticks" aria-hidden="true"></div>
-  <div class="bar bar-top">
-    <span id="wordmark">claude code wrapped</span>
-    <span class="bar-group">
-      <button type="button" id="share" class="is-primary" data-open-share>Share</button>
-      <button type="button" id="sound" aria-pressed="false">Sound</button>
-      <button type="button" id="pause" aria-pressed="false">Pause</button>
+  <header class="top">
+    <span class="wordmark" id="wordmark"></span>
+    <span class="top-actions">
+      <button type="button" class="icon notched" id="sound" aria-pressed="false" aria-label="Turn sound on"></button>
+      <button type="button" class="icon notched" id="pause" aria-pressed="false" aria-label="Pause"></button>
     </span>
-  </div>
+  </header>
   <div id="slides"></div>
+  <div class="grain" aria-hidden="true"></div>
   <canvas class="wipe-canvas" id="wipe-canvas" aria-hidden="true"></canvas>
-  <div class="bar bar-bottom">
-    <button type="button" id="previous">Back</button>
-    <span id="counter" aria-live="polite"></span>
-    <button type="button" id="next">Next</button>
-  </div>
+  <button type="button" class="sr-only" id="previous">Previous story</button>
+  <button type="button" class="sr-only" id="next">Next story</button>
+  <p class="sr-only" id="counter" aria-live="polite"></p>
 
-  <section class="sheet tone-black" id="share-sheet" role="dialog" aria-modal="true" aria-label="Share this card" hidden>
+  <section class="sheet" id="share-sheet" role="dialog" aria-modal="true" aria-label="Share this story" hidden>
     <div class="sheet-head">
-      <span>Share this card</span>
-      <button type="button" id="share-close">Close</button>
+      <span>Share this story</span>
+      <button type="button" class="icon notched" id="share-close" aria-label="Close"></button>
     </div>
     <div class="sheet-preview"><canvas id="share-canvas" role="img" aria-label="Preview of the share card"></canvas></div>
-    <div class="sheet-row" role="group" aria-label="Card shape">
-      <button type="button" data-format="story" aria-pressed="true">Story 9:16</button>
-      <button type="button" data-format="square" aria-pressed="false">Square 1:1</button>
+    <div class="segmented notched" role="group" aria-label="Card shape">
+      <button type="button" class="notched" data-format="story" aria-pressed="true">Story 9:16</button>
+      <button type="button" class="notched" data-format="square" aria-pressed="false">Square 1:1</button>
     </div>
-    <div class="sheet-row">
-      <button type="button" id="share-native" class="is-primary" hidden>Share</button>
-      <button type="button" id="share-save" class="is-primary">Save image</button>
-      <button type="button" id="share-copy-image">Copy image</button>
-      <button type="button" id="share-copy-text">Copy caption</button>
-      <a id="share-x" target="_blank" rel="noopener">Post on X</a>
-      <a id="share-linkedin" target="_blank" rel="noopener">Post on LinkedIn</a>
+    <div class="share-row">
+      <button type="button" class="share-target is-primary" id="share-native" hidden><span class="disc notched" data-icon="share"></span><span>Share</span></button>
+      <button type="button" class="share-target is-primary" id="share-save"><span class="disc notched" data-icon="save"></span><span>Save</span></button>
+      <button type="button" class="share-target" id="share-copy-image"><span class="disc notched" data-icon="copy"></span><span>Copy image</span></button>
+      <button type="button" class="share-target" id="share-copy-text"><span class="disc notched">Aa</span><span>Caption</span></button>
+      <a class="share-target" id="share-x" target="_blank" rel="noopener"><span class="disc notched">X</span><span>Post on X</span></a>
+      <a class="share-target" id="share-linkedin" target="_blank" rel="noopener"><span class="disc notched">in</span><span>LinkedIn</span></a>
     </div>
     <p class="sheet-status" id="share-status" aria-live="polite"></p>
     <textarea class="copy-fallback" id="share-text-fallback" rows="3" readonly hidden aria-label="Caption for your post"></textarea>
-    <p class="fine">The card holds numbers only. It never shows a project, a file, a prompt or any other name you chose.</p>
+    <p class="sheet-fine">Cards show numbers only. Never a project, a prompt or a name you chose.</p>
+  </section>
+
+  <section class="sheet" id="method-sheet" role="dialog" aria-modal="true" aria-label="How we counted" hidden>
+    <div class="sheet-head">
+      <span>How we counted</span>
+      <button type="button" class="icon notched" id="method-close" aria-label="Close"></button>
+    </div>
+    <ul class="method-list" id="method-list"></ul>
   </section>
 </main>
 
@@ -336,11 +340,25 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 <script>
 (() => {
   const report = JSON.parse(document.getElementById('wrapped-data').textContent);
+  const share = report.share;
   const MS_PER_HOUR = 3_600_000;
   const MS_PER_DAY = 86_400_000;
   const HOURS_PER_DAY = 24;
   const PREVIOUS_ZONE_SHARE = 0.3;
   const HEAT_LEVELS = 4;
+  const MEANINGFUL_PARALLELISM = 1.2;
+  const DEFAULT_SLIDE_SECONDS = 9;
+  const TEASE_SLIDE_SECONDS = 4;
+  const LONG_SLIDE_SECONDS = 11;
+  const STACK_SIZES_CQW = [9, 7.6, 6.6, 5.8, 5.2];
+  const CHIP_SIZES_CQW = [8.4, 7.2, 6.4, 5.8, 5.2, 4.8, 4.6, 4.4];
+  const DISPLAY_CHAR_WIDTH_EM = 0.8;
+  const LABEL_PADDING_EM = 0.7;
+  const STACK_LABEL_ROOM_CQW = 64;
+  const CHIP_ROOM_CQW = 84;
+  const MEGA_SIZE_CQW = 13.5;
+  const MEGA_ROOM_CQW = 84;
+  const MEGA_CHAR_WIDTH_EM = 0.9;
   const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const COMPACT_UNITS = [
@@ -349,6 +367,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     { floor: 1e6, divisor: 1e6, suffix: 'M' },
     { floor: 1e4, divisor: 1e3, suffix: 'K' },
   ];
+  const ICONS = {
+    soundOn: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5h1v6h-1zM13 3h1v10h-1z"/></svg>',
+    soundOff: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 6h1v1h1v1h1v1h-1v1h-1v1h-1v-1h1V9h-1V8h1V7h-1zM13 6h1v1h-1zM13 9h1v1h-1z"/></svg>',
+    pause: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>',
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2h2v1h2v1h2v1h2v1h1v4h-1v1h-2v1H8v1H6v1H4z"/></svg>',
+    close: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 3h2v2h2v2h2V5h2V3h2v2h-2v2h-2v2h2v2h2v2h-2v-2H9V9H7v2H5v2H3v-2h2V9h2V7H5V5H3z"/></svg>',
+    share: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 1h2v1h1v1h1v1h1v1h-3v6H7V5H4V4h1V3h1V2h1zM2 8h2v5h8V8h2v7H2z"/></svg>',
+    save: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 1h2v7h3v1h-1v1h-1v1H9v1H7v-1H6v-1H5V9H4V8h3zM2 12h2v1h8v-1h2v3H2z"/></svg>',
+    copy: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 1h9v9h-2V3H5z"/><path d="M2 5h9v10H2zm2 2v6h5V7z"/></svg>',
+  };
 
   /* Bitmap glyphs, 7 rows tall and up to 5 columns wide. */
   const GLYPHS = {
@@ -380,6 +408,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   const whole = (value) => Math.round(value).toLocaleString('en-US');
   const plural = (count, noun) => `${whole(count)} ${noun}${Math.round(count) === 1 ? '' : 's'}`;
   const hoursOf = (ms) => ms / MS_PER_HOUR;
+  const parallel = (averageSessions) => averageSessions.toFixed(1).replace(/\.0$/, '');
 
   function compact(value) {
     const unit = COMPACT_UNITS.find(({ floor }) => value >= floor);
@@ -387,6 +416,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const scaled = value / unit.divisor;
     const digits = scaled >= 100 ? 0 : 1;
     return `${scaled.toFixed(digits).replace(/\.0$/, '')}${unit.suffix}`;
+  }
+
+  function dollars(usd) {
+    const fractionDigits = usd < 100 ? 2 : 0;
+    return `$${usd.toLocaleString('en-US', { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits })}`;
   }
 
   function dateOf(dayKey) {
@@ -407,70 +441,123 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     return columns;
   }
 
-  function blockNumeral(text) {
+  function blockNumeral(text, { accent = false } = {}) {
     const columns = glyphColumns(text);
     let cells = '';
     for (let row = 0; row < GLYPH_ROWS; row += 1) {
       for (const column of columns) cells += column[row] ? '<i class="on"></i>' : '<i></i>';
     }
-    return `<div class="block" data-roll="${escapeHtml(text)}" style="--cols:${columns.length}" role="img" aria-label="${escapeHtml(text)}">${cells}</div>`;
+    const accentClass = accent ? ' is-accent' : '';
+    return `<div class="block${accentClass}" data-roll="${escapeHtml(text)}" style="--cols:${columns.length}" role="img" aria-label="${escapeHtml(text)}">${cells}</div>`;
   }
 
-  function dollars(usd) {
-    const fractionDigits = usd < 100 ? 2 : 0;
-    return `$${usd.toLocaleString('en-US', { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits })}`;
+  function fittedSize(text, largestCqw, roomCqw, { charWidthEm = DISPLAY_CHAR_WIDTH_EM, paddingEm = LABEL_PADDING_EM } = {}) {
+    const widthPerSizeUnit = text.length * charWidthEm + paddingEm;
+    return Math.min(largestCqw, roomCqw / widthPerSizeUnit).toFixed(2);
   }
 
-  function valueRows(items, { ranked = false, format = whole } = {}) {
-    const largest = Math.max(...items.map((item) => item.value), 1);
+  function mega(text) {
+    const longestWord = text.split(/\s+/).reduce((longest, word) => (word.length > longest.length ? word : longest), '');
+    const size = fittedSize(longestWord, MEGA_SIZE_CQW, MEGA_ROOM_CQW, { charWidthEm: MEGA_CHAR_WIDTH_EM, paddingEm: 0 });
+    return `<p class="mega" style="--mega:${size}cqw">${escapeHtml(text)}</p>`;
+  }
+
+  function typeStack(items, { highlightFirst = true } = {}) {
     const rows = items
-      .map(
-        (item) => `<li>
-          <span class="row-name">${escapeHtml(item.name)}</span>
-          <span class="row-value">${escapeHtml(format(item.value))}</span>
-          <span class="row-track"><i style="--share:${(item.value / largest).toFixed(4)}"></i></span>
-        </li>`,
-      )
+      .map((item, index) => {
+        const size = fittedSize(item.name, STACK_SIZES_CQW[index] ?? STACK_SIZES_CQW.at(-1), STACK_LABEL_ROOM_CQW);
+        return `<li>
+          <span class="rank">${index + 1}</span>
+          <span class="label" style="--fs:${size}cqw">${escapeHtml(item.name)}</span>
+          <span class="count">${escapeHtml(item.value)}</span>
+        </li>`;
+      })
       .join('');
-    return `<ol class="rows${ranked ? ' is-ranked' : ''}">${rows}</ol>`;
+    return `<ol class="stack${highlightFirst ? '' : ' is-plain'}">${rows}</ol>`;
   }
 
-  const nameList = (items, prefix = '') => items.map((item) => `${prefix}${item.name}`).join(', ');
-  const slide = (id, tone, command, core, fine = '', { waitsForPerson = false } = {}) => ({ id, tone, command, core, fine, waitsForPerson });
-  const parallel = (averageSessions) => averageSessions.toFixed(1).replace(/\.0$/, '');
-  const MEANINGFUL_PARALLELISM = 1.2;
+  /* ---------- Slides. Each one: a command as kicker, one sentence, one hero, one wry line. ---------- */
+  const slide = (id, tone, motif, command, body, options = {}) => ({
+    id,
+    tone,
+    motif,
+    command,
+    body,
+    layout: options.layout ?? 'top',
+    seconds: options.seconds ?? DEFAULT_SLIDE_SECONDS,
+    waitsForPerson: options.waitsForPerson ?? false,
+    foot: options.foot ?? null,
+  });
+
+  const TOOL_QUIPS = {
+    Bash: 'The terminal is home.',
+    Read: 'Read twice, change once.',
+    Edit: 'Small, careful cuts.',
+    Write: 'Fresh files, all year.',
+    Grep: 'Always searching.',
+    Agent: 'You delegate. Good.',
+  };
+
+  function repliesQuip(repliesPerPrompt) {
+    if (repliesPerPrompt >= 20) return 'Claude does not do short answers.';
+    if (repliesPerPrompt >= 8) return 'A real back-and-forth.';
+    return 'Short and sweet.';
+  }
+
+  function hourQuip(hour) {
+    if (hour >= 22 || hour < 5) return 'Sleep is a suggestion.';
+    if (hour < 9) return 'Up before the stand-up.';
+    if (hour < 12) return 'Morning momentum.';
+    if (hour < 14) return 'Right after lunch. Classic.';
+    if (hour < 18) return 'The long afternoon push.';
+    return 'The evening shift.';
+  }
 
   function introSlide({ meta, totals }) {
-    const hello = meta.name ? `${escapeHtml(meta.name)}, this is` : 'This is';
+    const hello = meta.name ? `${escapeHtml(meta.name)}, your` : 'Your';
     const demoNote = meta.demo ? ' These numbers are invented demo data.' : '';
     return slide(
       'intro',
       'blue',
+      'rings',
       `agent-wrapped --year ${meta.year}`,
-      `<p class="cover-hello">${hello}</p>
+      `<p class="hello">${hello}</p>
        ${blockNumeral(String(meta.year))}
-       <h1 class="lede">Your year in Claude Code</h1>
-       <p class="note">First session on ${dayLabel(totals.firstDay)}. Active on ${plural(totals.activeDays, 'day')} since.</p>
-       <div class="start-row">
-         <button type="button" class="start" data-start="with-sound">Start</button>
-         <button type="button" class="start-quiet" data-start="quiet">Start without sound</button>
-       </div>`,
-      `Built from ${plural(meta.transcriptsRead, 'transcript')} on this machine. Nothing leaves it.${demoNote}`,
-      { waitsForPerson: true },
+       <h1 class="say say-xl">year in Claude Code is ready.</h1>
+       <p class="quip">${plural(totals.activeDays, 'day')}. ${plural(totals.sessions, 'session')}. One story.</p>`,
+      {
+        waitsForPerson: true,
+        foot: `<button type="button" class="pill is-accent is-big notched" data-start="with-sound">${ICONS.play}Start</button>
+               <button type="button" class="text-button" data-start="quiet">Start without sound</button>
+               <p class="tiny">Made from ${plural(meta.transcriptsRead, 'transcript')} on this machine. Nothing leaves it.${demoNote}</p>`,
+      },
     );
   }
 
   function firstPromptSlide({ firstPrompt }) {
     if (!firstPrompt) return null;
-    const place = firstPrompt.project ? ` · ${escapeHtml(firstPrompt.project)}` : '';
+    const place = firstPrompt.project ? ` in ${escapeHtml(firstPrompt.project)}` : '';
     return slide(
       'first-prompt',
       'black',
+      'cursor',
       'head -n 1 ~/.claude/history',
-      `<h2 class="lede lede-small">It started with this</h2>
-       <p class="meta-line">${dayLabel(firstPrompt.date)}${place}</p>
+      `<h2 class="say">It all started on <em>${dayLabel(firstPrompt.date)}</em>${place}.</h2>
        <p class="typed" data-type-text="${escapeHtml(firstPrompt.text)}" aria-label="${escapeHtml(firstPrompt.text)}"></p>`,
-      'Your first prompt of the year with four words or more. It stays on this page; share cards never show it.',
+    );
+  }
+
+  function promptsSlide({ totals }) {
+    if (totals.prompts === 0) return null;
+    const repliesPerPrompt = Math.round(totals.replies / totals.prompts);
+    return slide(
+      'prompts',
+      'yellow',
+      'stairs',
+      'history | wc -l',
+      `${blockNumeral(compact(totals.prompts))}
+       <h2 class="unit">prompts sent.</h2>
+       <p class="quip">Claude answered ${whole(totals.replies)} times. That's <em>${repliesPerPrompt}</em> replies for every prompt. ${repliesQuip(repliesPerPrompt)}</p>`,
     );
   }
 
@@ -479,10 +566,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       const step = hours >= 1000 ? 50 : hours >= 100 ? 10 : 1;
       return Math.max(1, Math.round(hours / step) * step);
     };
-    const decoys = [roundForGuess(answer * 0.4), roundForGuess(answer * 2.3)];
-    const answerSlot = Math.round(answer) % 3;
-    const choices = [...decoys];
-    choices.splice(answerSlot, 0, Math.round(answer));
+    const choices = [roundForGuess(answer * 0.4), roundForGuess(answer * 2.3)];
+    choices.splice(Math.round(answer) % 3, 0, Math.round(answer));
     return choices;
   }
 
@@ -490,102 +575,82 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const answer = hoursOf(totals.wallClockMs);
     if (answer < 3) return null;
     const choices = quizChoices(answer)
-      .map((hours) => `<button type="button" class="choice" data-quiz-choice="${hours}" data-quiz-answer="${Math.round(answer)}">${whole(hours)}<small>hours</small></button>`)
+      .map((hours) => `<button type="button" class="choice notched" data-quiz-choice="${hours}" data-quiz-answer="${Math.round(answer)}">${whole(hours)}<small>hours</small></button>`)
       .join('');
     return slide(
       'quiz',
-      'magenta',
+      'purple',
+      'orbit',
       'read -p "guess> "',
-      `<h2 class="lede">Quick guess. How many hours did you spend with Claude Code?</h2>
+      `<h2 class="say">Quick guess. How many hours did you spend with Claude Code?</h2>
        <div class="choices">${choices}</div>
        <p class="quiz-result" data-quiz-result aria-live="polite"></p>`,
-      'Pick one. The story goes on after you answer.',
       { waitsForPerson: true },
-    );
-  }
-
-  function promptsSlide({ totals, words }) {
-    if (totals.prompts === 0) return null;
-    const repliesPerPrompt = Math.round(totals.replies / totals.prompts);
-    return slide(
-      'prompts',
-      'yellow',
-      'history | wc -l',
-      `<h2 class="lede">You typed</h2>
-       ${blockNumeral(compact(totals.prompts))}
-       <p class="unit">prompts</p>
-       <p class="note">Claude answered with ${whole(totals.replies)} replies. That is ${repliesPerPrompt} for every prompt you sent.</p>`,
-      `Your median prompt was ${plural(words.medianPromptWords, 'word')} long. ${whole(words.questions)} prompts ended in a question mark.`,
     );
   }
 
   function hoursSlide({ totals }) {
     const wallClockHours = hoursOf(totals.wallClockMs);
     if (wallClockHours < 1) return null;
-    const sessionHours = hoursOf(totals.activeMs);
-    const parallelLine = totals.averageParallelSessions >= MEANINGFUL_PARALLELISM
-      ? `Claude logged ${whole(sessionHours)} session hours, because you ran ${parallel(totals.averageParallelSessions)} sessions at once on average.`
-      : `That is ${plural(Math.round(wallClockHours / HOURS_PER_DAY), 'day')} of nonstop work, across ${plural(totals.sessions, 'session')}.`;
+    const quip = totals.averageParallelSessions >= MEANINGFUL_PARALLELISM
+      ? `Claude logged <em>${whole(hoursOf(totals.activeMs))}</em> hours of work in that time, because you ran ${parallel(totals.averageParallelSessions)} sessions at once. Multitasking, unlocked.`
+      : `That's ${plural(Math.round(wallClockHours / HOURS_PER_DAY), 'day')} nonstop.`;
     return slide(
       'hours',
       'red',
+      'rain',
       'uptime',
-      `<h2 class="lede">You spent</h2>
+      `<h2 class="say">You spent</h2>
        ${blockNumeral(compact(wallClockHours))}
-       <p class="unit">hours with Claude Code</p>
-       <p class="note">${parallelLine}</p>`,
-      `An hour counts when at least one session was busy, so parallel sessions count once. A pause longer than 5 minutes does not count. Claude also spent ${whole(hoursOf(totals.thinkingMs))} hours thinking.`,
+       <p class="unit">hours with Claude Code.</p>
+       <p class="quip">${quip}</p>`,
     );
   }
 
   function tokensSlide({ tokens }) {
     if (tokens.total === 0) return null;
-    const kinds = [
-      { name: 'Cache reads', value: tokens.cacheRead },
-      { name: 'Cache writes', value: tokens.cacheWrite },
-      { name: 'Output', value: tokens.output },
-      { name: 'Input', value: tokens.input },
-    ];
     return slide(
       'tokens',
       'black',
+      'stack',
       'du -sh ./tokens',
-      `<h2 class="lede">You moved</h2>
-       ${blockNumeral(compact(tokens.total))}
-       <p class="unit">tokens</p>
-       ${valueRows(kinds, { format: compact })}`,
-      `Claude wrote about ${compact(tokens.outputWords)} words back to you. At 90,000 words each, that is ${plural(tokens.novels, 'novel')}. Counted from the replies saved in your transcripts; background calls for titles and recaps are not saved, so the true total is higher.`,
+      `${blockNumeral(compact(tokens.total), { accent: true })}
+       <h2 class="unit">tokens moved through Claude.</h2>
+       <p class="quip">Claude wrote about ${compact(tokens.outputWords)} words back to you. That's <em>${plural(tokens.novels, 'novel')}</em>. You skimmed, right?</p>`,
     );
   }
 
-  function toolsSlide({ tools, totals, shellCommands }) {
+  function toolsSlide({ tools }) {
     if (tools.length === 0) return null;
-    const errorPercent = ((totals.toolErrors / totals.toolCalls) * 100).toFixed(1);
-    const shellLine = shellCommands.length > 0 ? ` Most-run shell commands: ${nameList(shellCommands.slice(0, 3))}.` : '';
+    const [top] = tools;
+    const quip = TOOL_QUIPS[top.name] ?? 'Loyal to the end.';
     return slide(
       'tools',
       'cyan',
+      'pulse',
       'top -o calls',
-      `<h2 class="lede">Your top tools</h2>
-       ${valueRows(tools.map((tool) => ({ name: tool.label, value: tool.count })), { ranked: true })}`,
-      `${whole(totals.toolCalls)} tool calls in total. ${errorPercent}% came back with an error.${shellLine}`,
+      `<h2 class="say">Your go-to tool was <em>${escapeHtml(top.label)}</em>.</h2>
+       ${typeStack(tools.map((tool) => ({ name: tool.label, value: compact(tool.count) })))}
+       <p class="quip">${whole(top.count)} calls. ${quip}</p>`,
     );
   }
 
   function projectsSlide({ projects }) {
     const timed = projects.filter((project) => hoursOf(project.activeMs) >= 1);
     if (timed.length === 0) return null;
+    const [top] = timed;
     return slide(
       'projects',
       'magenta',
+      'checker',
       'du -h --max-depth=1 ~',
-      `<h2 class="lede">Where the hours went</h2>
-       ${valueRows(timed.map((project) => ({ name: project.name, value: hoursOf(project.activeMs) })), { ranked: true, format: (hours) => `${whole(hours)} h` })}`,
-      `Session hours per project. Git worktrees count under the repository they belong to. ~ is your home folder.`,
+      `<h2 class="say">Most of your hours went into <em>${escapeHtml(top.name)}</em>.</h2>
+       ${typeStack(timed.map((project) => ({ name: project.name, value: `${whole(hoursOf(project.activeMs))} h` })))}
+       <p class="quip">${whole(hoursOf(top.activeMs))} session hours there alone.</p>`,
     );
   }
 
-  function rhythmSlide({ rhythm, meta, totals }) {
+  function rhythmSlide({ rhythm, totals }) {
     if (totals.prompts === 0) return null;
     const mostPrompts = Math.max(...rhythm.promptsByHour, 1);
     const bars = rhythm.promptsByHour
@@ -594,22 +659,24 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     return slide(
       'rhythm',
       'white',
+      'none',
       'date +%H',
-      `<h2 class="lede">Your day, hour by hour</h2>
+      `<h2 class="say">Your Claude Code hour is <em>${hourLabel(rhythm.peakPromptHour)}</em>.</h2>
        <div>
          <div class="hours" role="img" aria-label="Prompts by hour of the day. The peak is ${hourLabel(rhythm.peakPromptHour)}.">${bars}</div>
          <div class="hours-axis" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>
        </div>
-       <p class="note">Your peak hour is ${hourLabel(rhythm.peakPromptHour)}. Your busiest weekday is ${WEEKDAYS[rhythm.peakWeekday]}.</p>`,
-      `Bars count the prompts you typed, in ${escapeHtml(meta.timezone)} time.`,
+       <p class="quip">${hourQuip(rhythm.peakPromptHour)} ${WEEKDAYS[rhythm.peakWeekday]}s were your busiest day.</p>`,
     );
   }
 
-  function heatMap({ calendar, meta, totals }) {
+  function heatMap({ calendar, meta, totals, streak }) {
     const firstShown = new Date(dateOf(totals.firstDay).getFullYear(), dateOf(totals.firstDay).getMonth(), 1);
     const lastShown = new Date(dateOf(totals.lastDay).getFullYear(), dateOf(totals.lastDay).getMonth() + 1, 0);
     const newYear = new Date(meta.year, 0, 1);
     const dayOfYear = (date) => Math.round((date - newYear) / MS_PER_DAY);
+    const streakFrom = dayOfYear(dateOf(streak.from));
+    const streakTo = dayOfYear(dateOf(streak.to));
     const leadingBlanks = firstShown.getDay();
     const shownDays = dayOfYear(lastShown) - dayOfYear(firstShown) + 1;
     const weeks = Math.ceil((leadingBlanks + shownDays) / 7);
@@ -618,9 +685,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const monthLabels = [];
     for (let offset = 0; offset < shownDays; offset += 1) {
       const date = new Date(firstShown.getFullYear(), firstShown.getMonth(), 1 + offset);
-      const replies = calendar.replies[dayOfYear(date)] ?? 0;
+      const day = dayOfYear(date);
+      const replies = calendar.replies[day] ?? 0;
       const level = replies === 0 ? 0 : Math.max(1, Math.ceil(Math.sqrt(replies / calendar.max) * HEAT_LEVELS));
-      cells += `<i data-level="${level}"></i>`;
+      const streakClass = day >= streakFrom && day <= streakTo ? ' class="is-streak"' : '';
+      cells += `<i data-level="${level}"${streakClass}></i>`;
       if (date.getDate() === 1) {
         const week = Math.floor((leadingBlanks + offset) / 7) + 1;
         monthLabels.push(`<span style="grid-column:${week}">${MONTHS[date.getMonth()]}</span>`);
@@ -628,101 +697,97 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     }
     return `<div class="heat-wrap" style="--weeks:${weeks}">
       <div class="heat-months" aria-hidden="true">${monthLabels.join('')}</div>
-      <div class="heat" role="img" aria-label="Claude replies per day">${cells}</div>
+      <div class="heat" role="img" aria-label="Claude replies per day, with your longest streak outlined">${cells}</div>
     </div>`;
   }
 
   function calendarSlide(data) {
-    const { streak, busiestDay } = data;
-    if (streak.days === 0 || !busiestDay) return null;
+    const { streak } = data;
+    if (streak.days === 0) return null;
     return slide(
       'calendar',
       'green',
+      'confetti',
       `cal ${data.meta.year}`,
       `${blockNumeral(String(streak.days))}
-       <h2 class="lede">days in a row</h2>
+       <h2 class="unit">days in a row.</h2>
        ${heatMap(data)}
-       <p class="note">Your longest streak ran from ${dayLabel(streak.from)} to ${dayLabel(streak.to)}.</p>`,
-      `A streak day is a day you typed a prompt. Each square is one day; darker means more Claude replies. Busiest day: ${dayLabel(busiestDay.date)}, with ${whole(busiestDay.toolCalls)} tool calls.`,
+       <p class="quip">${dayLabel(streak.from)} to ${dayLabel(streak.to)}. Not one day off.</p>`,
     );
   }
 
   function marathonSlide({ longestSession }) {
     if (!longestSession || hoursOf(longestSession.activeMs) < 1) return null;
-    const spanDays = Math.max(1, Math.round(longestSession.spanMs / MS_PER_DAY));
     const title = longestSession.title ? `<p class="quote">“${escapeHtml(longestSession.title)}”</p>` : '';
-    const place = longestSession.project ? ` in ${escapeHtml(longestSession.project)}` : '';
     return slide(
       'marathon',
       'blue',
+      'orbit',
       'ps -o etime,command',
-      `<h2 class="lede">Your longest session</h2>
-       ${blockNumeral(`${whole(hoursOf(longestSession.activeMs))}h`)}
+      `<h2 class="say">Your longest session ran</h2>
+       ${blockNumeral(`${whole(hoursOf(longestSession.activeMs))}h`, { accent: true })}
        ${title}
-       <p class="note">${whole(longestSession.toolCalls)} tool calls and ${plural(longestSession.prompts, 'prompt')}${place}.</p>`,
-      `It started on ${dayLabel(longestSession.date)} and stayed open for ${plural(spanDays, 'day')}.`,
+       <p class="quip">${whole(longestSession.toolCalls)} tool calls in one sitting, starting ${dayLabel(longestSession.date)}. Stretch your legs.</p>`,
     );
   }
 
   function fleetSlide({ fleet }) {
     if (fleet.subagentRuns === 0) return null;
     const peak = fleet.peakSessionsInOneHour;
-    const peakLine = peak ? `At the peak, ${plural(peak.sessions, 'session')} ran in the same hour: ${dayLabel(peak.date)}, ${hourLabel(peak.hour)}.` : '';
-    const agentRows = fleet.agentTypes.length > 0 ? valueRows(fleet.agentTypes.slice(0, 3).map((type) => ({ name: type.name, value: type.count })), { ranked: true }) : '';
+    const peakLine = peak ? `At the peak, <em>${plural(peak.sessions, 'session')}</em> ran in the same hour. You were running a fleet.` : 'You were never really alone.';
     return slide(
       'fleet',
       'yellow',
+      'orbit',
       'jobs -l',
-      `<h2 class="lede">You did not work alone</h2>
+      `<h2 class="say">You didn't work alone.</h2>
        ${blockNumeral(compact(fleet.subagentRuns))}
-       <p class="unit">subagents sent out</p>
-       ${agentRows}
-       <p class="note">${peakLine}</p>`,
-      `${whole(fleet.headlessSessions)} sessions ran with no terminal attached. ${whole(fleet.taskNotifications)} background tasks reported back. Sessions sent each other ${plural(fleet.peerMessages, 'message')}.`,
+       <p class="unit">subagents sent out.</p>
+       <p class="quip">${peakLine}</p>`,
     );
   }
 
-  function skillsSlide({ skills, slashCommands, mcpServers }) {
+  function skillsSlide({ skills, slashCommands }) {
     if (skills.length === 0) return null;
-    const commandLine = slashCommands.length > 0 ? `Top slash commands: ${nameList(slashCommands.slice(0, 3), '/')}. ` : '';
-    const serverLine = mcpServers.length > 0 ? `Top MCP servers: ${nameList(mcpServers.slice(0, 3))}.` : '';
+    const favourite = slashCommands[0] ? `Favorite command: <em>/${escapeHtml(slashCommands[0].name)}</em>.` : 'You taught Claude your way of working.';
     return slide(
       'skills',
       'black',
+      'rain',
       'ls ~/.claude/skills',
-      `<h2 class="lede">Skills on repeat</h2>
-       ${valueRows(skills.map((skill) => ({ name: skill.name, value: skill.count })), { ranked: true })}`,
-      `${commandLine}${serverLine}`,
+      `<h2 class="say">Skills on repeat.</h2>
+       ${typeStack(skills.map((skill) => ({ name: skill.name, value: compact(skill.count) })))}
+       <p class="quip">${favourite}</p>`,
     );
   }
 
   function codeSlide({ code }) {
     if (code.linesAdded === 0) return null;
-    const languageLine = code.languages.length > 0 ? `Most-edited languages: ${nameList(code.languages.slice(0, 3))}.` : '';
-    const repositoryLine = code.topRepository ? ` ${whole(code.topRepository.count)} of them in ${code.topRepository.name}.` : '';
     return slide(
       'code',
       'green',
+      'stack',
       'git diff --shortstat',
-      `<h2 class="lede">Claude wrote</h2>
-       ${blockNumeral(`+${compact(code.linesAdded)}`)}
-       <p class="unit">lines, and removed ${compact(code.linesRemoved)}</p>
-       <p class="note">${whole(code.filesWritten)} files written. ${plural(code.pullRequests, 'pull request')} linked to your sessions.${escapeHtml(repositoryLine)}</p>`,
-      escapeHtml(languageLine),
+      `${blockNumeral(`+${compact(code.linesAdded)}`)}
+       <h2 class="unit">lines written by Claude.</h2>
+       <p class="quip">And <em>${compact(code.linesRemoved)}</em> deleted. ${whole(code.filesWritten)} files touched, ${plural(code.pullRequests, 'pull request')} opened.</p>`,
     );
   }
 
   function wordsSlide({ words, totals }) {
     if (totals.prompts === 0 || words.topWords.length === 0) return null;
-    const chips = `<ul class="chips">${words.topWords.map((word) => `<li>${escapeHtml(word.name)}</li>`).join('')}</ul>`;
+    const chips = words.topWords
+      .map((word, index) => `<li style="--fs:${fittedSize(word.name, CHIP_SIZES_CQW[index] ?? CHIP_SIZES_CQW.at(-1), CHIP_ROOM_CQW)}cqw">${escapeHtml(word.name)}</li>`)
+      .join('');
+    const style = words.medianPromptWords < 12 ? 'Straight to the point.' : 'You write a proper brief.';
     return slide(
       'words',
-      'magenta',
+      'purple',
+      'checker',
       'sort | uniq -c | sort -rn | head',
-      `<h2 class="lede">Your words of the year</h2>
-       ${chips}
-       <p class="note">Your typical prompt was ${plural(words.medianPromptWords, 'word')} long, and ${whole(words.questions)} of them were questions.</p>`,
-      `The words you typed most, after common words are left out. You typed ${plural(words.shoutedWords, 'word')} in capitals, approved ${plural(words.approvals, 'permission request')} and refused ${whole(words.rejections)}.`,
+      `<h2 class="say">Your words of the year.</h2>
+       <ul class="chips">${chips}</ul>
+       <p class="quip">Your typical prompt was <em>${plural(words.medianPromptWords, 'word')}</em> long. ${style}</p>`,
     );
   }
 
@@ -746,13 +811,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       .map(([label, count]) => `<div class="receipt-line"><span>${escapeHtml(label)}</span><span class="leader"></span><span>${whole(count)}</span></div>`)
       .join('');
     const total = value.apiListPriceUsd > 0
-      ? `<div class="receipt-rule"></div><div class="receipt-line receipt-total"><span>AT API LIST PRICES</span><span class="leader"></span><span>${dollars(value.apiListPriceUsd)}</span></div>`
+      ? `<div class="receipt-rule"></div><div class="receipt-line receipt-total"><span>AT LIST PRICES</span><span class="leader"></span><span>${dollars(value.apiListPriceUsd)}</span></div>`
       : '';
     return slide(
       'receipt',
       'blue',
+      'none',
       'lpr receipt.txt',
-      `<h2 class="lede">We kept the receipt</h2>
+      `<h2 class="say">We kept the receipt.</h2>
        <div class="receipt-wrap"><div class="receipt" role="table" aria-label="Your Claude Code receipt">
          <div class="receipt-title">CLAUDE CODE · ${meta.year}</div>
          <div class="receipt-sub">${dayLabel(totals.firstDay)} to ${dayLabel(totals.lastDay)}</div>
@@ -760,23 +826,33 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
          ${total}
          <div class="receipt-foot">THANK YOU FOR PROMPTING</div>
        </div></div>`,
-      '"Absolutely right" counts the times Claude told you "You\'re absolutely right". "That\'s wrong" counts prompts where you pushed back. Commits and pushes count git commands Claude ran.',
+      { seconds: LONG_SLIDE_SECONDS },
+    );
+  }
+
+  function teaseSlide({ value }) {
+    if (value.apiListPriceUsd < 1) return null;
+    return slide(
+      'tease',
+      'black',
+      'rings',
+      'sleep 3',
+      `<h2 class="say say-xl">Now for the number everyone asks about.</h2>`,
+      { layout: 'center', seconds: TEASE_SLIDE_SECONDS },
     );
   }
 
   function valueSlide({ value }) {
     if (value.apiListPriceUsd < 1) return null;
-    const unpricedReplies = `${whole(value.unpricedReplies)} ${value.unpricedReplies === 1 ? 'reply' : 'replies'}`;
-    const unpriced = value.unpricedReplies > 0 ? ` ${unpricedReplies} from models with no list price are left out.` : '';
     return slide(
       'value',
       'green',
+      'confetti',
       'claude cost --year',
-      `<h2 class="lede">At API list prices, your year comes to</h2>
+      `<h2 class="say">At API list prices, your year comes to</h2>
        ${blockNumeral(`$${compact(value.apiListPriceUsd)}`)}
-       <p class="note">That is about ${dollars(value.perActiveDayUsd)} for every day you used Claude Code.</p>
-       ${valueRows(value.byModel.slice(0, 4).map((model) => ({ name: model.label, value: model.usd })), { format: dollars })}`,
-      `Priced from the token usage saved with each reply, at ${escapeHtml(value.source)}. It is not what you paid: a subscription bills differently.${unpriced}`,
+       <p class="quip">About <em>${dollars(value.perActiveDayUsd)}</em> a day. Not what you paid, but fun to know.</p>
+       <p class="tiny">${escapeHtml(value.source)}. See "How we counted" at the end.</p>`,
     );
   }
 
@@ -784,15 +860,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     if (models.length === 0) return null;
     const [favourite] = models;
     const replyPercent = Math.round((favourite.replies / totals.replies) * 100);
+    const rest = models.slice(1, 4);
+    const restStack = rest.length > 0
+      ? typeStack(rest.map((model) => ({ name: model.label, value: `${Math.max(1, Math.round((model.replies / totals.replies) * 100))}%` })), { highlightFirst: false })
+      : '';
     return slide(
       'models',
       'cyan',
+      'pulse',
       'claude --model',
-      `<h2 class="lede lede-small">Your model of the year</h2>
-       <p class="mega">${escapeHtml(favourite.label)}</p>
-       <p class="note">${replyPercent}% of all replies came from ${escapeHtml(favourite.label)}.</p>
-       ${valueRows(models.slice(0, 4).map((model) => ({ name: model.label, value: model.replies })), { format: compact })}`,
-      'Rows count the replies each model wrote.',
+      `${mega(favourite.label)}
+       <h2 class="unit">was your model of the year.</h2>
+       <p class="quip"><em>${replyPercent}%</em> of every reply you got.</p>
+       ${restStack}`,
     );
   }
 
@@ -811,70 +891,87 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     return slide(
       'persona',
       'red',
+      'confetti',
       'whoami',
-      `<h2 class="lede lede-small">Your Claude Code persona</h2>
-       <p class="mega">${escapeHtml(persona.name)}</p>
+      `<h2 class="say">You're</h2>
+       ${mega(persona.name)}
        <div class="code-tiles" role="img" aria-label="Your code: ${escapeHtml(persona.code)}">${tiles}</div>
        <ul class="traits">${bars}</ul>
-       <p class="note">${escapeHtml(persona.line)} ${escapeHtml(persona.evidence)}</p>`,
-      `Each letter is one measured habit. ${persona.traits.map((trait) => `${trait.letter}: ${escapeHtml(trait.meaning)}`).join(' ')}`,
+       <p class="quip">${escapeHtml(persona.line)}</p>`,
+      { seconds: LONG_SLIDE_SECONDS },
     );
   }
 
-  function summaryFacts({ tools, projects, skills, models, persona }) {
-    return [
-      ['Top tool', tools[0]?.label],
-      ['Top project', projects[0]?.name],
-      ['Top skill', skills[0]?.name],
-      ['Model', models[0]?.label],
-      ['Persona', `${persona.name} · ${persona.code}`],
-    ].filter(([, value]) => value);
-  }
-
-  function summaryTiles({ totals, tokens, fleet, value }) {
+  function summaryStats({ totals, tokens, value }) {
     return [
       ['Hours', compact(hoursOf(totals.wallClockMs))],
       ['Prompts', compact(totals.prompts)],
       ['Tokens', compact(tokens.total)],
-      ['Tool calls', compact(totals.toolCalls)],
-      ['Subagents', compact(fleet.subagentRuns)],
       ['At list prices', `$${compact(value.apiListPriceUsd)}`],
     ];
   }
 
   function summaryText(data) {
-    const tiles = summaryTiles(data).map(([label, value]) => `${value} ${label.toLowerCase()}`).join(' · ');
-    const facts = summaryFacts(data).map(([label, value]) => `${label}: ${value}`).join(' · ');
-    return `My ${data.meta.year} in Claude Code\n${tiles}\n${facts}`;
+    const stats = summaryStats(data).map(([label, statValue]) => `${statValue} ${label.toLowerCase()}`).join(' · ');
+    const topTool = data.tools[0] ? `Top tool: ${data.tools[0].label}` : '';
+    const topModel = data.models[0] ? `Model: ${data.models[0].label}` : '';
+    const persona = `Persona: ${data.persona.name}, ${data.persona.code}`;
+    return [`My ${data.meta.year} in Claude Code`, stats, [topTool, topModel, persona].filter(Boolean).join(' · ')].join('\n');
   }
 
   function summarySlide(data) {
-    const tiles = summaryTiles(data).map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
-    const facts = summaryFacts(data).map(([label, value]) => `<dt>${label}</dt><dd>${escapeHtml(value)}</dd>`).join('');
+    const { meta, tools, models, persona } = data;
+    const stats = summaryStats(data).map(([label, statValue]) => `<div><dt>${label}</dt><dd>${escapeHtml(statValue)}</dd></div>`).join('');
+    const listItems = (items) => items.slice(0, 3).map((item, index) => `<li><span>${index + 1}</span>${escapeHtml(item)}</li>`).join('');
+    const owner = meta.name ? `${escapeHtml(meta.name)}'s` : 'My';
     return slide(
       'summary',
       'white',
+      'none',
       'agent-wrapped --summary',
-      `<h2 class="lede">${data.meta.year}, wrapped</h2>
-       <dl class="tiles">${tiles}</dl>
-       <dl class="facts">${facts}</dl>
-       <div class="actions">
-         <button type="button" data-open-share>Share</button>
-         <button type="button" id="copy-summary" class="is-quiet">Copy stats</button>
-         <button type="button" id="replay" class="is-quiet">Replay</button>
+      `<div class="poster">
+         <div class="poster-head"><span>Claude Code Wrapped</span><span>${meta.year}</span></div>
+         <h2 class="poster-title">${owner} year, in four numbers.</h2>
+         <dl class="poster-stats">${stats}</dl>
+         <div class="poster-lists">
+           <div><h3>Top tools</h3><ol>${listItems(tools.map((tool) => tool.label))}</ol></div>
+           <div><h3>Top models</h3><ol>${listItems(models.map((model) => model.label))}</ol></div>
+         </div>
+         <div class="poster-persona"><b>${escapeHtml(persona.name)}</b><span>${escapeHtml(persona.code)}</span></div>
        </div>
+       <div class="summary-actions">
+         <button type="button" class="pill is-accent notched" data-open-share>${ICONS.share}Share</button>
+         <button type="button" class="pill is-ghost notched" id="copy-summary">Copy stats</button>
+         <button type="button" class="pill is-ghost notched" id="replay">Replay</button>
+       </div>
+       <button type="button" class="text-button" data-open-method>How we counted</button>
        <textarea class="copy-fallback" id="copy-fallback" rows="4" readonly hidden aria-label="Your stats as text"></textarea>`,
+      { layout: 'center', waitsForPerson: true, foot: '' },
     );
   }
 
   const slides = [
     introSlide, firstPromptSlide, promptsSlide, quizSlide, hoursSlide, tokensSlide, toolsSlide, projectsSlide,
     rhythmSlide, calendarSlide, marathonSlide, fleetSlide, skillsSlide, codeSlide, wordsSlide, receiptSlide,
-    valueSlide, modelsSlide, personaSlide, summarySlide,
+    teaseSlide, valueSlide, modelsSlide, personaSlide, summarySlide,
   ]
     .map((build) => build(report))
     .filter(Boolean);
 
+  function methodItems(data) {
+    const items = [
+      ['Hours', 'An hour counts when at least one session was busy, so parallel sessions count once. A pause longer than 5 minutes does not count. Session hours add every session up.'],
+      ['Prompts', 'Messages you typed. Hook text, skill text, task notifications and scripted prompts are left out.'],
+      ['Tokens', 'From the usage Claude Code saves with each reply. Background calls for titles and recaps are not saved, so the true total is higher.'],
+      ['At API list prices', `${data.value.source}, including cache reads, cache writes, fast mode and web searches. It is not what you paid: a subscription bills differently.`],
+      ['The receipt', '"Absolutely right" counts that phrase in Claude\'s replies to you. "That\'s wrong" counts prompts where you pushed back. Commits and pushes count git commands Claude ran.'],
+      ['Your code', data.persona.traits.map((trait) => `${trait.letter}: ${trait.meaning}`).join(' ')],
+      ['Privacy', 'Everything was read on this machine. Share cards show numbers only, never a project, a prompt or a name you chose.'],
+    ];
+    return items.map(([title, text]) => `<li><b>${escapeHtml(title)}</b><span>${escapeHtml(text)}</span></li>`).join('');
+  }
+
+  /* ---------- Story engine. ---------- */
   const screen = document.getElementById('screen');
   const slidesHost = document.getElementById('slides');
   const ticksHost = document.getElementById('ticks');
@@ -883,20 +980,33 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   const soundButton = document.getElementById('sound');
   const previousButton = document.getElementById('previous');
   const nextButton = document.getElementById('next');
+  const methodSheet = document.getElementById('method-sheet');
   const lastIndex = slides.length - 1;
   let currentIndex = 0;
 
-  document.getElementById('wordmark').textContent = `wrapped ${report.meta.year}`;
+  document.getElementById('wordmark').innerHTML = `wrapped <b>${report.meta.year}</b>`;
+  document.getElementById('method-list').innerHTML = methodItems(report);
+  document.querySelectorAll('#share-close, #method-close').forEach((button) => {
+    button.innerHTML = ICONS.close;
+  });
+  document.querySelectorAll('[data-icon]').forEach((disc) => {
+    disc.innerHTML = ICONS[disc.dataset.icon];
+  });
+
   slidesHost.innerHTML = slides
-    .map(
-      (item, index) => `<section class="slide" data-slide="${item.id}" aria-roledescription="slide" aria-label="${index + 1} of ${slides.length}" hidden>
-        <p class="cmd">${escapeHtml(item.command)}</p>
-        <div class="slide-core">${item.core}</div>
-        <p class="fine">${item.fine}</p>
-      </section>`,
-    )
+    .map((item, index) => {
+      const hasCard = Boolean(share.cards[item.id]);
+      const foot = item.foot ?? (hasCard ? `<button type="button" class="pill notched" data-open-share>${ICONS.share}Share this story</button>` : '');
+      return `<section class="slide" data-slide="${item.id}" data-layout="${item.layout}" aria-roledescription="slide" aria-label="${index + 1} of ${slides.length}" hidden>
+        <div class="slide-body">
+          <p class="kicker">${escapeHtml(item.command)}</p>
+          ${item.body}
+        </div>
+        ${foot ? `<div class="slide-foot">${foot}</div>` : ''}
+      </section>`;
+    })
     .join('');
-  ticksHost.innerHTML = slides.map(() => '<span class="tick"><i></i></span>').join('');
+  ticksHost.innerHTML = slides.map((item) => `<span class="tick" style="--slide-seconds:${item.seconds}s"><i></i></span>`).join('');
   const slideElements = [...slidesHost.children];
   const tickElements = [...ticksHost.children];
 
@@ -909,9 +1019,42 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   const TYPE_MS_PER_CHARACTER = 26;
   const QUIZ_REVEAL_MS = 1600;
   const DIGITS = '0123456789';
+  const INK_SHARE = { soft: 0.72, mid: 0.4, ghost: 0.09 };
   let wipe = null;
   let typingTimer = null;
   let rollFrame = null;
+
+  function mixHex(inkHex, fieldHex, inkShare) {
+    const channels = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+    const field = channels(fieldHex);
+    const mixed = channels(inkHex).map((value, index) => Math.round(value * inkShare + field[index] * (1 - inkShare)));
+    return `rgb(${mixed.join(', ')})`;
+  }
+
+  const paletteCache = new Map();
+  function paletteOf(tone) {
+    if (paletteCache.has(tone)) return paletteCache.get(tone);
+    const probe = document.createElement('i');
+    probe.className = `tone-${tone}`;
+    probe.hidden = true;
+    screen.append(probe);
+    const style = getComputedStyle(probe);
+    const read = (name) => style.getPropertyValue(name).trim();
+    const field = read('--field');
+    const ink = read('--ink');
+    const palette = {
+      field,
+      ink,
+      accent: read('--accent'),
+      accentInk: read('--accent-ink'),
+      soft: mixHex(ink, field, INK_SHARE.soft),
+      mid: mixHex(ink, field, INK_SHARE.mid),
+      ghost: mixHex(ink, field, INK_SHARE.ghost),
+    };
+    probe.remove();
+    paletteCache.set(tone, palette);
+    return palette;
+  }
 
   function show(index) {
     const nextIndex = Math.min(lastIndex, Math.max(0, index));
@@ -936,11 +1079,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       tick.classList.toggle('is-live', tickIndex === currentIndex && currentIndex < lastIndex && !waits);
     });
     screen.className = `screen tone-${slides[currentIndex].tone}${screen.classList.contains('is-paused') ? ' is-paused' : ''}`;
-    counter.textContent = `${currentIndex + 1} / ${slides.length}`;
-    previousButton.disabled = currentIndex === 0;
-    nextButton.disabled = currentIndex === lastIndex;
+    counter.textContent = `Story ${currentIndex + 1} of ${slides.length}`;
     rememberSlideInAddress(slides[currentIndex].id);
-    field.retone();
+    art.setSlide(slides[currentIndex]);
     sound.setLevel(currentIndex / lastIndex);
     if (currentIndex > 0) sound.reveal();
     animateSlide(slideElements[currentIndex]);
@@ -969,10 +1110,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       hasSwapped = true;
       swap();
     };
-    const paintCells = (share) => {
+    const paintCells = (shareOfCells) => {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.fillStyle = color;
-      const count = Math.round(order.length * share);
+      const count = Math.round(order.length * shareOfCells);
       for (let index = 0; index < count; index += 1) {
         const cellIndex = order[index];
         context.fillRect((cellIndex % WIPE_CELLS_ACROSS) * cell, Math.floor(cellIndex / WIPE_CELLS_ACROSS) * cell, Math.ceil(cell), Math.ceil(cell));
@@ -1019,7 +1160,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       if (shown % 3 === 0) sound.key();
       if (shown < text.length) typingTimer = setTimeout(typeNext, TYPE_MS_PER_CHARACTER);
     };
-    typingTimer = setTimeout(typeNext, 400);
+    typingTimer = setTimeout(typeNext, 500);
   }
 
   /* The slot roll: each digit spins through random digits, then lands left to right. Other characters stay put, so the grid never changes size. */
@@ -1056,58 +1197,243 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     rollFrame = requestAnimationFrame(step);
   }
 
-  /* The idle field: a few cells under the slide light up and fade, like a terminal that is thinking. */
-  const field = (() => {
-    const canvas = document.getElementById('field-canvas');
+  /* ---------- Pixel art: one generative motif per slide, drawn in the lower third. The same functions draw the share cards. ---------- */
+  function seeded(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+      mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const MOTIFS = {
+    none() {},
+    rings(context, width, height, seconds, palette) {
+      const cell = width / 24;
+      const centerX = width;
+      const centerY = height;
+      const snap = (value) => Math.round(value / (cell / 2)) * (cell / 2);
+      context.lineWidth = cell * 0.55;
+      for (let ring = 0; ring < 10; ring += 1) {
+        const phase = (ring + seconds * 0.45) % 10;
+        const half = phase * cell * 1.9;
+        const isAccent = ring % 4 === 0;
+        context.strokeStyle = isAccent ? palette.accent : palette.ink;
+        context.globalAlpha = (isAccent ? 0.85 : 0.16) * (1 - phase / 10);
+        context.strokeRect(snap(centerX - half), snap(centerY - half), snap(half * 2), snap(half * 2));
+      }
+    },
+    rain(context, width, height, seconds, palette) {
+      const columns = 24;
+      const cell = width / columns;
+      const random = seeded(7);
+      const top = height * 0.6;
+      const rows = (height - top) / cell;
+      for (let column = 0; column < columns; column += 1) {
+        const speed = 0.6 + random() * 1.4;
+        const offset = random();
+        const length = 3 + Math.floor(random() * 6);
+        const span = rows + length;
+        const head = (seconds * speed * 4 + offset * span) % span;
+        for (let trail = 0; trail < length; trail += 1) {
+          const row = Math.floor(head) - trail;
+          const y = top + row * cell;
+          if (row < 0 || y > height) continue;
+          const isHead = trail === 0;
+          context.globalAlpha = isHead ? 0.9 : 0.3 * (1 - trail / length);
+          context.fillStyle = isHead && column % 5 === 0 ? palette.accent : palette.ink;
+          context.fillRect(column * cell + cell * 0.1, y + cell * 0.1, cell * 0.8, cell * 0.8);
+        }
+      }
+    },
+    stack(context, width, height, seconds, palette) {
+      const cell = width / 24;
+      const random = seeded(11);
+      let bottom = height - cell * 1.4;
+      for (let row = 0; row < 10; row += 1) {
+        const lengthInCells = 6 + Math.floor(random() * 9);
+        const startCell = 1 + Math.floor(random() * (22 - lengthInCells));
+        const appearAt = row * 0.16;
+        if (seconds < appearAt) break;
+        const drop = Math.min(1, (seconds - appearAt) / 0.25);
+        const isAccent = row % 3 === 1;
+        context.globalAlpha = isAccent ? 0.95 : 0.3;
+        context.fillStyle = isAccent ? palette.accent : palette.ink;
+        context.fillRect(startCell * cell, bottom - cell * 0.85 - (1 - drop) * cell * 3, lengthInCells * cell, cell * 0.85);
+        bottom -= cell;
+      }
+    },
+    stairs(context, width, height, seconds, palette) {
+      const cell = width / 24;
+      const bars = 11;
+      const base = height - cell * 1.4;
+      for (let bar = 0; bar < bars; bar += 1) {
+        const grow = Math.min(1, Math.max(0, (seconds - bar * 0.08) / 0.6));
+        const barHeight = Math.round((bar + 1) * 0.8 * grow) * cell;
+        const isLast = bar === bars - 1;
+        context.globalAlpha = isLast ? 0.95 : 0.28;
+        context.fillStyle = isLast ? palette.accent : palette.ink;
+        context.fillRect(cell * (1 + bar * 2), base - barHeight, cell * 1.5, barHeight);
+      }
+    },
+    orbit(context, width, height, seconds, palette) {
+      const cell = width / 24;
+      const centerX = width * 0.5;
+      const centerY = height * 0.86;
+      const snap = (value) => Math.round(value / (cell / 2)) * (cell / 2);
+      const rings = [
+        { count: 6, radius: 3, speed: 0.6 },
+        { count: 10, radius: 5.6, speed: -0.36 },
+        { count: 16, radius: 8.4, speed: 0.22 },
+      ];
+      context.globalAlpha = 0.95;
+      context.fillStyle = palette.accent;
+      context.fillRect(snap(centerX - cell), snap(centerY - cell), cell * 2, cell * 2);
+      rings.forEach((ring, ringIndex) => {
+        for (let dot = 0; dot < ring.count; dot += 1) {
+          const angle = seconds * ring.speed + (dot / ring.count) * Math.PI * 2;
+          const size = cell * (0.95 - ringIndex * 0.15);
+          const x = centerX + Math.cos(angle) * ring.radius * cell;
+          const y = centerY + Math.sin(angle) * ring.radius * cell * 0.5;
+          const isLead = dot === 0;
+          context.globalAlpha = isLead ? 0.9 : 0.3;
+          context.fillStyle = isLead ? palette.accent : palette.ink;
+          context.fillRect(snap(x - size / 2), snap(y - size / 2), size, size);
+        }
+      });
+    },
+    checker(context, width, height, seconds, palette) {
+      const columns = 16;
+      const cell = width / columns;
+      const rows = 4;
+      const top = height - rows * cell;
+      const beat = Math.floor(seconds * 3);
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columns; column += 1) {
+          if ((row + column) % 2 === 1) continue;
+          const isFlipped = seeded(row * 131 + column * 17 + beat * 7919)() < 0.12;
+          context.globalAlpha = isFlipped ? 0.95 : 0.22;
+          context.fillStyle = isFlipped ? palette.accent : palette.ink;
+          context.fillRect(column * cell, top + row * cell, cell, cell);
+        }
+      }
+    },
+    pulse(context, width, height, seconds, palette) {
+      const bars = 16;
+      const cell = width / 24;
+      const gap = cell * 0.35;
+      const barWidth = (width - cell * 2 - gap * (bars - 1)) / bars;
+      const base = height - cell * 1.2;
+      const random = seeded(5);
+      for (let bar = 0; bar < bars; bar += 1) {
+        const speed = 2 + random() * 3;
+        const phase = random() * 6;
+        const level = 0.25 + 0.75 * Math.abs(Math.sin(seconds * speed + phase));
+        const steps = Math.max(1, Math.round(level * 8));
+        for (let stepIndex = 0; stepIndex < steps; stepIndex += 1) {
+          const isTop = stepIndex === steps - 1;
+          context.globalAlpha = isTop ? 0.9 : 0.26;
+          context.fillStyle = isTop ? palette.accent : palette.ink;
+          context.fillRect(cell + bar * (barWidth + gap), base - (stepIndex + 1) * cell * 0.8, barWidth, cell * 0.6);
+        }
+      }
+    },
+    confetti(context, width, height, seconds, palette) {
+      const random = seeded(19);
+      const cell = width / 40;
+      for (let piece = 0; piece < 80; piece += 1) {
+        const startX = width * (0.05 + random() * 0.9);
+        const fallSpeed = 0.15 + random() * 0.35;
+        const delay = random() * 1.2;
+        const drift = (random() - 0.5) * 0.1;
+        const elapsed = seconds - delay;
+        if (elapsed < 0) continue;
+        const y = (-0.05 + fallSpeed * elapsed + 0.14 * elapsed * elapsed) * height;
+        if (y > height) continue;
+        const x = startX + drift * elapsed * width + Math.sin(elapsed * 3 + piece) * cell;
+        const isBig = piece % 7 === 0;
+        context.globalAlpha = isBig ? 0.95 : 0.65;
+        context.fillStyle = piece % 3 === 0 ? palette.accent : palette.ink;
+        const size = cell * (isBig ? 1.6 : 1);
+        context.fillRect(x, y, size, size);
+      }
+    },
+    cursor(context, width, height, seconds, palette) {
+      const cell = width / 24;
+      const isOn = Math.floor(seconds * 1.6) % 2 === 0;
+      context.globalAlpha = isOn ? 0.95 : 0;
+      context.fillStyle = palette.accent;
+      context.fillRect(width - cell * 5, height - cell * 7, cell * 3, cell * 4.5);
+      context.globalAlpha = 0.1;
+      context.fillStyle = palette.ink;
+      const scanY = ((seconds * 0.22) % 1) * height;
+      context.fillRect(0, scanY, width, cell * 0.6);
+      for (let line = 0; line < 4; line += 1) {
+        context.globalAlpha = 0.22;
+        context.fillRect(cell * 1.5, height - cell * (6.4 - line * 1.4), cell * (4 + ((line * 5) % 9)), cell * 0.6);
+      }
+    },
+  };
+  const ART_REST_SECONDS = 2.6;
+
+  function drawMotif(context, name, width, height, seconds, palette) {
+    context.save();
+    (MOTIFS[name] ?? MOTIFS.none)(context, width, height, seconds, palette);
+    context.restore();
+  }
+
+  const art = (() => {
+    const canvas = document.getElementById('art-canvas');
     const context = canvas.getContext('2d');
-    const CELLS_ACROSS = 18;
-    const LIT_CELLS = 16;
-    const FADE_MS = 2400;
-    let ink = '#ffffff';
-    let cell = 0;
-    let rows = 0;
-    let lit = [];
+    let motif = 'none';
+    let palette = null;
+    let startedAt = performance.now();
+    let isRunning = false;
     const resize = () => {
       const box = canvas.getBoundingClientRect();
       const pixelRatio = window.devicePixelRatio || 1;
       canvas.width = Math.round(box.width * pixelRatio);
       canvas.height = Math.round(box.height * pixelRatio);
-      cell = canvas.width / CELLS_ACROSS;
-      rows = Math.ceil(canvas.height / cell);
+      if (prefersReducedMotion) drawFrame(ART_REST_SECONDS);
     };
-    const newCell = (now) => ({ x: Math.floor(Math.random() * CELLS_ACROSS), y: Math.floor(Math.random() * rows), bornAt: now + Math.random() * FADE_MS });
-    const draw = (now) => {
+    const drawFrame = (seconds) => {
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = ink;
-      lit = lit.map((spot) => (now - spot.bornAt > FADE_MS ? newCell(now) : spot));
-      for (const spot of lit) {
-        const age = (now - spot.bornAt) / FADE_MS;
-        if (age < 0) continue;
-        context.globalAlpha = 0.07 * Math.sin(Math.PI * age);
-        context.fillRect(spot.x * cell + cell * 0.06, spot.y * cell + cell * 0.06, cell * 0.88, cell * 0.88);
+      if (palette) drawMotif(context, motif, canvas.width, canvas.height, seconds, palette);
+    };
+    const loop = (now) => {
+      if (document.hidden) {
+        isRunning = false;
+        return;
       }
-      context.globalAlpha = 1;
-      if (!document.hidden) requestAnimationFrame(draw);
+      drawFrame((now - startedAt) / 1000);
+      requestAnimationFrame(loop);
     };
     return {
       start() {
         resize();
         window.addEventListener('resize', resize);
-        if (prefersReducedMotion) return;
-        const now = performance.now();
-        lit = Array.from({ length: LIT_CELLS }, () => newCell(now));
-        requestAnimationFrame(draw);
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) requestAnimationFrame(draw);
+          if (!document.hidden && !isRunning && !prefersReducedMotion) {
+            isRunning = true;
+            requestAnimationFrame(loop);
+          }
         });
+        if (prefersReducedMotion) return;
+        isRunning = true;
+        requestAnimationFrame(loop);
       },
-      retone() {
-        ink = paletteOf(slides[currentIndex].tone).ink;
+      setSlide(item) {
+        motif = item.motif;
+        palette = paletteOf(item.tone);
+        startedAt = performance.now();
+        if (prefersReducedMotion) drawFrame(ART_REST_SECONDS);
       },
     };
   })();
 
-  /* Sound: a small chiptune made in the browser. Layers join as the story goes on; each new slide gets a blip. */
+  /* ---------- Sound: a small chiptune made in the browser. Layers join as the story goes on; each new slide gets a blip. ---------- */
   const sound = (() => {
     const BEATS_PER_MINUTE = 112;
     const STEPS_PER_BEAT = 4;
@@ -1199,11 +1525,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       return true;
     }
 
+    function paintButton() {
+      soundButton.innerHTML = isOn ? ICONS.soundOn : ICONS.soundOff;
+      soundButton.setAttribute('aria-pressed', String(isOn));
+      soundButton.setAttribute('aria-label', isOn ? 'Turn sound off' : 'Turn sound on');
+    }
+
     function setOn(wantsOn) {
       if (wantsOn && !ensureContext()) return;
       isOn = wantsOn;
-      soundButton.textContent = isOn ? 'Mute' : 'Sound';
-      soundButton.setAttribute('aria-pressed', String(isOn));
+      paintButton();
       if (!context) return;
       if (isOn) {
         context.resume();
@@ -1216,6 +1547,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       }
     }
 
+    paintButton();
     return {
       toggle: () => setOn(!isOn),
       setOn,
@@ -1260,8 +1592,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 
   function setPaused(isPaused) {
     screen.classList.toggle('is-paused', isPaused);
-    pauseButton.textContent = isPaused ? 'Play' : 'Pause';
+    pauseButton.innerHTML = isPaused ? ICONS.play : ICONS.pause;
     pauseButton.setAttribute('aria-pressed', String(isPaused));
+    pauseButton.setAttribute('aria-label', isPaused ? 'Play' : 'Pause');
     if (isPaused) sound.pause();
     else sound.resume();
   }
@@ -1290,6 +1623,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     show(1);
   }
 
+  const isAnySheetOpen = () => !shareSheet.hidden || !methodSheet.hidden;
+
   ticksHost.addEventListener('animationend', () => show(currentIndex + 1));
   previousButton.addEventListener('click', () => show(currentIndex - 1));
   nextButton.addEventListener('click', () => show(currentIndex + 1));
@@ -1314,8 +1649,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   });
 
   document.addEventListener('keydown', (event) => {
-    if (!shareSheet.hidden) {
-      if (event.key === 'Escape') closeShareSheet();
+    if (isAnySheetOpen()) {
+      if (event.key === 'Escape') {
+        if (!shareSheet.hidden) closeShareSheet();
+        if (!methodSheet.hidden) closeMethodSheet();
+      }
       return;
     }
     const isTypingInText = Boolean(event.target.closest('textarea'));
@@ -1328,6 +1666,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     else return;
     event.preventDefault();
   });
+
+  let methodOpener = null;
+  let wasPausedBeforeMethod = false;
+  function openMethodSheet(opener) {
+    methodOpener = opener;
+    wasPausedBeforeMethod = screen.classList.contains('is-paused');
+    setPaused(true);
+    methodSheet.hidden = false;
+    document.getElementById('method-close').focus();
+  }
+  function closeMethodSheet() {
+    methodSheet.hidden = true;
+    setPaused(wasPausedBeforeMethod);
+    methodOpener?.focus();
+  }
+  screen.querySelectorAll('[data-open-method]').forEach((button) => button.addEventListener('click', () => openMethodSheet(button)));
+  document.getElementById('method-close').addEventListener('click', closeMethodSheet);
 
   document.getElementById('replay').addEventListener('click', () => {
     setPaused(false);
@@ -1350,7 +1705,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   });
 
   /* ---------- Share cards: drawn on a canvas from report.share, which holds numbers and built-in names only. ---------- */
-  const share = report.share;
   const shareSheet = document.getElementById('share-sheet');
   const shareCanvas = document.getElementById('share-canvas');
   const shareStatus = document.getElementById('share-status');
@@ -1363,8 +1717,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   const shareState = { cardId: null, format: 'story', blob: null, wasPausedBefore: false, opener: null };
 
   const CARD_FORMATS = { story: { width: 1080, height: 1920 }, square: { width: 1080, height: 1080 } };
-  const CARD_LAYOUT = { margin: 8, headerTop: 6.5, footerBottom: 12, bodyTop: 16, bodyBottom: 17, gap: 4.5 };
-  const INK_SHARE = { soft: 0.74, mid: 0.42, ghost: 0.08 };
+  const CARD_LAYOUT = { margin: 8, headerTop: 6.5, footerBottom: 12, bodyTop: 17, gap: 4.5, artGap: 3, smallestArt: 14, largestArtShare: 0.34 };
+  const CARD_MOTIF = { prompts: 'stairs', hours: 'rain', tokens: 'stack', tools: 'pulse', calendar: 'checker', fleet: 'orbit', code: 'stack', words: 'checker', value: 'rings', models: 'pulse', persona: 'rings', summary: 'checker' };
+  const CARD_ART_SECONDS = 2.6;
   const SQUARE_ROW_LIMIT = 4;
   const STORY_BLOCK_SCALE = 1.15;
   const STORY_TEXT_SCALE = 1.13;
@@ -1374,33 +1729,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   const HOURS_IN_BARS = 24;
   const FONT_WAIT_MS = 1500;
   const OBJECT_URL_LIFETIME_MS = 10_000;
+  const CARD_STACK_SIZES = [7, 6, 5.3, 4.8, 4.4];
   const rootStyle = getComputedStyle(document.documentElement);
   const DISPLAY_FAMILY = rootStyle.getPropertyValue('--font-display').trim();
+  const TEXT_FAMILY = rootStyle.getPropertyValue('--font-text').trim();
   const MONO_FAMILY = rootStyle.getPropertyValue('--font-mono').trim();
-
-  function mixHex(inkHex, fieldHex, inkShare) {
-    const channels = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
-    const field = channels(fieldHex);
-    const mixed = channels(inkHex).map((value, index) => Math.round(value * inkShare + field[index] * (1 - inkShare)));
-    return `rgb(${mixed.join(', ')})`;
-  }
-
-  function paletteOf(tone) {
-    const probe = document.createElement('i');
-    probe.className = `tone-${tone}`;
-    probe.hidden = true;
-    screen.append(probe);
-    const field = getComputedStyle(probe).getPropertyValue('--field').trim();
-    const ink = getComputedStyle(probe).getPropertyValue('--ink').trim();
-    probe.remove();
-    return {
-      field,
-      ink,
-      soft: mixHex(ink, field, INK_SHARE.soft),
-      mid: mixHex(ink, field, INK_SHARE.mid),
-      ghost: mixHex(ink, field, INK_SHARE.ghost),
-    };
-  }
 
   function setFont(context, { weight, size, family, tracking = 0 }) {
     context.font = `${weight} ${size}px ${family}`;
@@ -1459,13 +1792,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   }
 
   function megaBlock(context, text, { u, width, palette }) {
-    const styleAt = (size) => ({ weight: 800, size, family: DISPLAY_FAMILY, tracking: -size * 0.04, lineHeight: 0.96, color: palette.ink, maxWidth: width });
+    const styleAt = (size) => ({ weight: 900, size, family: DISPLAY_FAMILY, tracking: -size * 0.045, lineHeight: 0.98, color: palette.ink, maxWidth: width });
     const fitsInThreeLines = (size) => {
       setFont(context, styleAt(size));
       const lines = wrapText(context, text, width);
       return lines.length <= 3 && lines.every((line) => context.measureText(line).width <= width);
     };
-    const sizes = [24, 21, 18, 15, 12.5, 10].map((widthPercent) => widthPercent * u);
+    const sizes = [20, 17, 14.5, 12.5, 10.5, 9].map((widthPercent) => widthPercent * u);
     return textBlock(context, text, styleAt(sizes.find(fitsInThreeLines) ?? sizes[sizes.length - 1]));
   }
 
@@ -1488,26 +1821,38 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   }
 
   function rowsBlock(context, rows, { u, width, palette }) {
-    const rowHeight = 11.5 * u;
-    const nameStyle = { weight: 700, size: 5.4 * u, family: DISPLAY_FAMILY, tracking: -0.08 * u };
-    const valueStyle = { weight: 500, size: 3.1 * u, family: MONO_FAMILY };
+    const gap = 1.8 * u;
+    const rankWidth = 5 * u;
+    const paddingX = 1.6 * u;
+    const paddingY = 1 * u;
+    const sizes = rows.map((row, index) => (CARD_STACK_SIZES[index] ?? CARD_STACK_SIZES.at(-1)) * u);
+    const heights = sizes.map((size) => size + paddingY * 2);
+    const valueStyle = { weight: 500, size: 3 * u, family: MONO_FAMILY };
     return {
-      height: rows.length * rowHeight - 3 * u,
+      height: heights.reduce((total, rowHeight) => total + rowHeight, 0) + gap * (rows.length - 1),
       draw(x, y) {
+        let top = y;
         rows.forEach((row, index) => {
-          const top = y + index * rowHeight;
-          context.fillStyle = palette.ink;
+          const size = sizes[index];
+          const rowHeight = heights[index];
           setFont(context, valueStyle);
-          context.textAlign = 'right';
-          context.fillText(row.value, x + width, top + 1.8 * u);
-          const valueWidth = context.measureText(row.value).width;
-          setFont(context, nameStyle);
-          context.textAlign = 'left';
-          context.fillText(fitText(context, row.name, width - valueWidth - 4 * u), x, top);
-          context.fillStyle = palette.ghost;
-          context.fillRect(x, top + 7 * u, width, 1.5 * u);
           context.fillStyle = palette.ink;
-          context.fillRect(x, top + 7 * u, Math.max(2, width * row.share), 1.5 * u);
+          context.textAlign = 'right';
+          context.fillText(row.value, x + width, top + (rowHeight - valueStyle.size) / 2);
+          const valueWidth = context.measureText(row.value).width;
+          context.textAlign = 'left';
+          context.fillStyle = palette.soft;
+          context.fillText(String(index + 1), x, top + (rowHeight - valueStyle.size) / 2);
+          const labelStyle = { weight: 800, size, family: DISPLAY_FAMILY, tracking: -size * 0.03 };
+          setFont(context, labelStyle);
+          const label = fitText(context, row.name, width - rankWidth - valueWidth - 4 * u - paddingX * 2);
+          const labelWidth = context.measureText(label).width + paddingX * 2;
+          const isFirst = index === 0;
+          context.fillStyle = isFirst ? palette.accent : palette.ink;
+          context.fillRect(x + rankWidth, top, labelWidth, rowHeight);
+          context.fillStyle = isFirst ? palette.accentInk : palette.field;
+          context.fillText(label, x + rankWidth + paddingX, top + paddingY);
+          top += rowHeight + gap;
         });
       },
     };
@@ -1522,7 +1867,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       draw(x, y) {
         card.bars.forEach((heightShare, hour) => {
           const barHeight = Math.max(2, chartHeight * heightShare);
-          context.fillStyle = hour === card.peakBar ? palette.ink : palette.mid;
+          context.fillStyle = hour === card.peakBar ? palette.accent : palette.mid;
           context.fillRect(x + hour * (barWidth + gap), y + chartHeight - barHeight, barWidth, barHeight);
         });
       },
@@ -1535,7 +1880,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const tileWidth = width / columnCount;
     const tileHeight = 15.5 * u;
     const line = 0.5 * u;
-    const valueStyle = { weight: 800, size: (isSquare ? 7 : 8.8) * u, family: DISPLAY_FAMILY, tracking: -0.3 * u };
+    const valueStyle = { weight: 800, size: (isSquare ? 6.4 : 8) * u, family: DISPLAY_FAMILY, tracking: -0.3 * u };
     const labelStyle = { weight: 400, size: 2.4 * u, family: MONO_FAMILY, tracking: 0.1 * u };
     return {
       height: rowCount * tileHeight,
@@ -1548,8 +1893,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
           const left = x + (index % columnCount) * tileWidth + 3.2 * u;
           const top = y + Math.floor(index / columnCount) * tileHeight;
           setFont(context, valueStyle);
-          context.fillStyle = palette.ink;
-          context.fillText(tile.value, left, top + 2.6 * u);
+          context.fillStyle = index === 0 ? palette.accent : palette.ink;
+          context.fillText(fitText(context, tile.value, tileWidth - 5 * u), left, top + 2.6 * u);
           setFont(context, labelStyle);
           context.fillStyle = palette.soft;
           context.fillText(tile.label.toUpperCase(), left, top + 11.4 * u);
@@ -1558,10 +1903,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     };
   }
 
-  function factsBlock(context, facts, { u, palette }) {
+  function factsBlock(context, facts, { u, palette, width }) {
     const rowHeight = 6.4 * u;
     const labelStyle = { weight: 400, size: 2.4 * u, family: MONO_FAMILY, tracking: 0.1 * u };
-    const valueStyle = { weight: 700, size: 4.4 * u, family: DISPLAY_FAMILY, tracking: -0.04 * u };
+    const valueStyle = { weight: 700, size: 4.2 * u, family: TEXT_FAMILY, tracking: -0.04 * u };
     return {
       height: facts.length * rowHeight,
       draw(x, y) {
@@ -1573,7 +1918,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
           context.fillText(fact.label.toUpperCase(), x, top + 1.6 * u);
           setFont(context, valueStyle);
           context.fillStyle = palette.ink;
-          context.fillText(fact.value, x + 24 * u, top);
+          context.fillText(fitText(context, fact.value, width - 24 * u), x + 24 * u, top);
         });
       },
     };
@@ -1583,23 +1928,23 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const gap = 1.8 * u;
     const tileWidth = (width - gap * (code.length - 1)) / code.length;
     const tileHeight = tileWidth * 0.95;
-    const line = 0.55 * u;
-    const letterStyle = { weight: 800, size: tileWidth * 0.52, family: DISPLAY_FAMILY };
+    const letterStyle = { weight: 900, size: tileWidth * 0.5, family: DISPLAY_FAMILY };
     const wordStyle = { weight: 500, size: 2.3 * u, family: MONO_FAMILY, tracking: 0.08 * u };
     return {
       height: tileHeight,
       draw(x, y) {
         code.forEach((trait, index) => {
           const left = x + index * (tileWidth + gap);
-          context.strokeStyle = palette.ink;
-          context.lineWidth = line;
-          context.strokeRect(left + line / 2, y + line / 2, tileWidth - line, tileHeight - line);
-          context.fillStyle = palette.ink;
+          const isFirst = index === 0;
+          context.fillStyle = isFirst ? palette.accent : palette.ink;
+          context.fillRect(left, y, tileWidth, tileHeight);
+          context.fillStyle = isFirst ? palette.accentInk : palette.field;
           context.textAlign = 'center';
           setFont(context, letterStyle);
-          context.fillText(trait.letter, left + tileWidth / 2, y + tileHeight * 0.14);
-          setFont(context, wordStyle);
-          context.fillText(fitText(context, trait.word.toUpperCase(), tileWidth - 2 * u), left + tileWidth / 2, y + tileHeight * 0.76);
+          context.fillText(trait.letter, left + tileWidth / 2, y + tileHeight * 0.13);
+          const word = trait.word.toUpperCase();
+          setFont(context, onOneLine(context, word, { ...wordStyle, maxWidth: tileWidth - 2 * u }));
+          context.fillText(word, left + tileWidth / 2, y + tileHeight * 0.76);
         });
         context.textAlign = 'left';
       },
@@ -1614,7 +1959,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const toothHeight = 2.2 * u;
     const teeth = 20;
     const bodyStyle = { weight: 500, size: 3.1 * u, family: MONO_FAMILY };
-    const boldStyle = { weight: 600, size: 3.3 * u, family: MONO_FAMILY, tracking: 0.25 * u };
+    const boldStyle = { weight: 700, size: 3.3 * u, family: MONO_FAMILY, tracking: 0.25 * u };
     const totalRows = receipt.total ? 2 : 0;
     const rowCount = 2 + receipt.lines.length + totalRows + 1;
     const height = padding * 2 + rowCount * lineHeight + toothHeight;
@@ -1654,7 +1999,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
           context.fillText(value, right, row);
           const labelEnd = left + context.measureText(shownLabel).width + 1.6 * u;
           const valueStart = right - context.measureText(value).width - 1.6 * u;
-          context.fillStyle = paperInk;
           for (let dot = labelEnd; dot < valueStart; dot += 1.4 * u) context.fillRect(dot, row + style.size * 0.82, 0.45 * u, 0.45 * u);
           row += lineHeight;
         };
@@ -1675,13 +2019,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   function cardBlocks(context, card, layout) {
     const { u, width, palette, isSquare, textScale } = layout;
     const words = (content, style) =>
-      textBlock(context, content, { family: DISPLAY_FAMILY, color: palette.ink, maxWidth: width, ...style, size: style.size * textScale });
-    const blocks = [words(card.headline, { weight: 700, size: 9 * u, tracking: -0.22 * u, lineHeight: 1.02 })];
+      textBlock(context, content, { family: TEXT_FAMILY, color: palette.ink, maxWidth: width, ...style, size: style.size * textScale });
+    const blocks = [words(card.headline, { weight: 700, size: 7.4 * u, family: DISPLAY_FAMILY, tracking: -0.2 * u, lineHeight: 1.08 })];
     if (card.numeral) blocks.push(numeralBlock(context, card.numeral, layout));
     if (card.mega) blocks.push(megaBlock(context, card.mega, layout));
     if (card.code) blocks.push(codeBlock(context, card.code, layout));
     if (card.receipt) blocks.push(receiptBlock(context, card.receipt, layout));
-    if (card.unit) blocks.push(words(card.unit, { weight: 600, size: 5 * u }));
+    if (card.unit) blocks.push(words(card.unit, { weight: 700, size: 5 * u, family: DISPLAY_FAMILY, tracking: -0.1 * u, lineHeight: 1.12 }));
     if (card.rows) blocks.push(rowsBlock(context, isSquare ? card.rows.slice(0, SQUARE_ROW_LIMIT) : card.rows, layout));
     if (card.bars) blocks.push(barsBlock(context, card, layout));
     if (card.tiles) blocks.push(tilesBlock(context, card.tiles, layout));
@@ -1691,7 +2035,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     return blocks;
   }
 
-  function drawShareCard(card, format) {
+  function drawShareCard(cardId, card, format) {
     shareCanvas.width = format.width;
     shareCanvas.height = format.height;
     const context = shareCanvas.getContext('2d');
@@ -1700,25 +2044,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const margin = CARD_LAYOUT.margin * u;
     const bodyWidth = format.width - 2 * margin;
     const isSquare = format.width === format.height;
-    const label = { weight: 500, size: 2.7 * u, family: MONO_FAMILY, tracking: 0.12 * u, maxWidth: bodyWidth, color: palette.ink };
+    const label = { weight: 600, size: 2.7 * u, family: MONO_FAMILY, tracking: 0.14 * u, maxWidth: bodyWidth, color: palette.ink };
 
     context.fillStyle = palette.field;
     context.fillRect(0, 0, format.width, format.height);
 
     const demoMark = report.meta.demo ? ' · demo data' : '';
     textBlock(context, `${share.productName} ${report.meta.year}${demoMark}`, { ...label, uppercase: true }).draw(margin, CARD_LAYOUT.headerTop * u);
-    const footerLines = [{ text: share.hashtag, style: { ...label, weight: 600, size: 3.2 * u, tracking: 0 } }];
-    if (share.getYoursLine) footerLines.push({ text: `Get yours: ${share.getYoursLine}`, style: { ...label, tracking: 0 } });
-    let footerTop = format.height - CARD_LAYOUT.footerBottom * u;
-    for (const line of footerLines) {
-      const block = textBlock(context, line.text, onOneLine(context, line.text, line.style));
-      block.draw(margin, footerTop);
-      footerTop += block.height + 0.8 * u;
-    }
+
+    const footerLines = [{ text: share.hashtag, style: { ...label, weight: 700, size: 3.2 * u, tracking: 0 } }];
+    if (share.getYoursLine) footerLines.push({ text: `Get yours: ${share.getYoursLine}`, style: { ...label, weight: 500, tracking: 0 } });
+    const footerTop = format.height - CARD_LAYOUT.footerBottom * u;
 
     const gap = CARD_LAYOUT.gap * u;
     const bodyTop = CARD_LAYOUT.bodyTop * u;
-    const bodyRoom = format.height - CARD_LAYOUT.bodyBottom * u - bodyTop;
+    const bodyRoom = footerTop - CARD_LAYOUT.gap * u - bodyTop;
     const bodyAt = (shrink) => {
       const blockUnit = u * shrink * (isSquare ? 1 : STORY_BLOCK_SCALE);
       const blocks = cardBlocks(context, card, { u: blockUnit, width: bodyWidth, palette, isSquare, textScale: isSquare ? 1 : STORY_TEXT_SCALE });
@@ -1728,16 +2068,34 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const candidates = SHRINK_STEPS.map(bodyAt);
     const body = candidates.find((candidate) => candidate.height <= bodyRoom) ?? candidates[candidates.length - 1];
 
-    let top = bodyTop + Math.max(0, (bodyRoom - body.height) / 2);
+    const artTop = bodyTop + body.height + CARD_LAYOUT.artGap * u;
+    const artHeight = Math.min(footerTop - CARD_LAYOUT.artGap * u - artTop, format.height * CARD_LAYOUT.largestArtShare);
+    const motif = CARD_MOTIF[cardId];
+    if (motif && artHeight >= CARD_LAYOUT.smallestArt * u) {
+      const artCanvas = document.createElement('canvas');
+      artCanvas.width = format.width;
+      artCanvas.height = Math.round(artHeight);
+      drawMotif(artCanvas.getContext('2d'), motif, artCanvas.width, artCanvas.height, CARD_ART_SECONDS, palette);
+      context.drawImage(artCanvas, 0, Math.round(footerTop - CARD_LAYOUT.artGap * u - artHeight));
+    }
+
+    let top = bodyTop;
     for (const block of body.blocks) {
       block.draw(margin, top);
       top += block.height + gap;
+    }
+
+    let footerY = footerTop;
+    for (const line of footerLines) {
+      const block = textBlock(context, line.text, onOneLine(context, line.text, line.style));
+      block.draw(margin, footerY);
+      footerY += block.height + 0.8 * u;
     }
   }
 
   let cardFontsReady;
   function waitForCardFonts() {
-    const cardFonts = [`800 100px ${DISPLAY_FAMILY}`, `600 100px ${DISPLAY_FAMILY}`, `500 100px ${MONO_FAMILY}`];
+    const cardFonts = [`900 100px ${DISPLAY_FAMILY}`, `700 100px ${DISPLAY_FAMILY}`, `500 100px ${TEXT_FAMILY}`, `600 100px ${MONO_FAMILY}`];
     const patience = new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS));
     cardFontsReady ??= Promise.race([Promise.allSettled(cardFonts.map((font) => document.fonts.load(font))), patience]);
     return cardFontsReady;
@@ -1761,7 +2119,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     xLink.href = `https://x.com/intent/post?text=${encodeURIComponent(card.post)}`;
     linkedInLink.href = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(card.post)}`;
     await waitForCardFonts();
-    drawShareCard(card, CARD_FORMATS[shareState.format]);
+    drawShareCard(shareState.cardId, card, CARD_FORMATS[shareState.format]);
     shareState.blob = await new Promise((resolve) => shareCanvas.toBlob(resolve, 'image/png'));
     nativeShareButton.hidden = !canShareCardFile();
   }
@@ -1820,7 +2178,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 
   document.getElementById('share-copy-image').addEventListener('click', async () => {
     if (!shareState.blob) return;
-    say((await copyCardImage()) ? 'Image copied. Paste it into a post.' : 'This browser blocked the copy. Use Save image.');
+    say((await copyCardImage()) ? 'Image copied. Paste it into a post.' : 'This browser blocked the copy. Use Save.');
   });
 
   document.getElementById('share-copy-text').addEventListener('click', async () => {
@@ -1840,7 +2198,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     try {
       await navigator.share({ files: [cardFile()], text: share.cards[shareState.cardId].post });
     } catch (error) {
-      if (error.name !== 'AbortError') say('Sharing did not start. Use Save image.');
+      if (error.name !== 'AbortError') say('Sharing did not start. Use Save.');
     }
   });
 
@@ -1849,13 +2207,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 
   window.addEventListener('hashchange', () => {
     if (!shareSheet.hidden) closeShareSheet();
+    if (!methodSheet.hidden) closeMethodSheet();
     const linkedIndex = indexFromAddress();
     if (linkedIndex !== -1 && linkedIndex !== currentIndex) show(linkedIndex);
   });
 
   const linkedIndex = indexFromAddress();
   const wasOpenedOnOneSlide = linkedIndex > 0;
-  field.start();
+  art.start();
   setPaused(wasOpenedOnOneSlide);
   show(wasOpenedOnOneSlide ? linkedIndex : 0);
 })();

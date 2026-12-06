@@ -24,7 +24,7 @@ npx github:rdimascio/agent-wrapped --open
 
 ## What you get
 
-Up to 20 slides you tap through, with a chiptune soundtrack made in your browser that builds as the story goes on:
+Up to 21 slides you tap through like a story, each with its own generative pixel art and a "Share this story" button, plus a chiptune soundtrack made in your browser that builds as the story goes on:
 
 - your first prompt of the year, typed out
 - a quick guess: how many hours did you spend?
