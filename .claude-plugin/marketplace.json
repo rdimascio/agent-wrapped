@@ -1,0 +1,15 @@
+{
+  "name": "agent-wrapped",
+  "description": "Your year in Claude Code as a story page with share cards.",
+  "owner": {
+    "name": "rdimascio",
+    "url": "https://github.com/rdimascio"
+  },
+  "plugins": [
+    {
+      "name": "agent-wrapped",
+      "description": "Build a year-in-review story page and share cards from your local Claude Code transcripts.",
+      "source": "./"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+out/
+node_modules/
+claude-code-wrapped-*.html
+*.tgz
+.DS_Store

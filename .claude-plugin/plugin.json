@@ -1,0 +1,12 @@
+{
+  "name": "agent-wrapped",
+  "version": "0.2.0",
+  "description": "Your year in Claude Code as a tap-through story page with share cards. Built from the transcripts on your machine; nothing is uploaded.",
+  "author": {
+    "name": "rdimascio",
+    "url": "https://github.com/rdimascio"
+  },
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["wrapped", "year-in-review", "stats", "share"]
+}

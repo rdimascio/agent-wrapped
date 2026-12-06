@@ -1,0 +1,23 @@
+{
+  "name": "agent-wrapped",
+  "version": "0.2.0",
+  "description": "Your year in Claude Code as a story page with share cards, built from the transcripts on your machine.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "agent-wrapped": "skills/wrapped/scripts/wrapped.mjs"
+  },
+  "files": [
+    "skills",
+    ".claude-plugin"
+  ],
+  "scripts": {
+    "start": "node skills/wrapped/scripts/wrapped.mjs --open",
+    "demo": "node skills/wrapped/scripts/wrapped.mjs --demo --open",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
