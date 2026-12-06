@@ -70,7 +70,7 @@ body {
 }
 
 /* Chrome: progress ticks and the two control rows. They sit above the slides so their buttons take the click. */
-.ticks, .bar { z-index: 1; }
+.ticks, .bar { z-index: 2; }
 .ticks { position: absolute; inset: 4cqw 5cqw auto; display: flex; gap: 0.9cqw; }
 .tick { flex: 1; height: 0.9cqw; min-height: 3px; background: var(--ghost); overflow: hidden; }
 .tick i { display: block; height: 100%; width: 0; background: var(--ink); }
@@ -103,7 +103,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 .sheet {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   box-sizing: border-box;
   padding: 5cqw 6cqw;
   display: flex;
@@ -162,8 +162,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 .block { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0.45cqw; width: min(100%, calc(var(--cols) * 5.2cqw)); }
 .block i { aspect-ratio: 1; background: var(--ghost); }
 .block i.on { background: var(--ink); }
-.slide.is-live .block i.on { animation: cell-light 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--n) * 5ms); }
-@keyframes cell-light { from { background: var(--ghost); transform: scale(0.35); } }
 
 .slide.is-live .slide-core > * { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .slide.is-live .slide-core > :nth-child(2) { animation-delay: 0.07s; }
@@ -219,23 +217,91 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 .actions button.is-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--mid); }
 .copy-fallback { width: 100%; box-sizing: border-box; font: 400 2.6cqw/1.5 var(--font-mono); background: var(--ghost); color: var(--ink); border: 0; padding: 2cqw; resize: none; }
 
+/* Canvas layers: an idle pixel field under the slides, and the pixel wipe between slides above them. */
+.field-canvas, .wipe-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wipe-canvas { z-index: 1; }
+
+/* Cover. */
+.cover-hello { margin: 0; font: 500 3.2cqw/1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3cqw; }
+.start { appearance: none; border: 0; background: var(--ink); color: var(--field); font: 700 4.6cqw/1 var(--font-display); padding: 3.6cqw 5.6cqw; cursor: pointer; display: inline-flex; align-items: center; gap: 2.4cqw; }
+.start::before { content: ""; width: 0; height: 0; border-left: 2.6cqw solid currentColor; border-top: 1.6cqw solid transparent; border-bottom: 1.6cqw solid transparent; }
+.start-quiet { appearance: none; border: 0; background: none; color: inherit; font: 500 2.8cqw/1 var(--font-mono); text-decoration: underline; text-underline-offset: 0.6cqw; cursor: pointer; padding: 1.6cqw 0; }
+.slide.is-live .start { animation: start-pulse 1.6s steps(2, jump-none) infinite; }
+@keyframes start-pulse { 50% { box-shadow: 0 0 0 1.2cqw var(--ghost); } }
+
+/* Typed text: the first prompt prints one character at a time behind a block cursor. */
+.typed { margin: 0; font: 500 5cqw/1.35 var(--font-mono); overflow-wrap: anywhere; min-height: 4lh; }
+.typed::after { content: ""; display: inline-block; width: 0.6em; height: 1.05em; margin-left: 0.08em; vertical-align: -0.15em; background: var(--ink); animation: cursor-blink 1s steps(2, jump-none) infinite; }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+.meta-line { margin: 0; font: 500 2.8cqw/1.4 var(--font-mono); color: var(--soft); text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Quiz. */
+.choices { display: grid; gap: 2.4cqw; }
+.choice { appearance: none; text-align: left; border: 0.5cqw solid var(--ink); background: transparent; color: var(--ink); font: 800 9cqw/1 var(--font-display); letter-spacing: -0.03em; padding: 3cqw 4cqw; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; }
+.choice small { font: 500 2.6cqw/1 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+.choice:hover:not(:disabled) { background: var(--ghost); }
+.choice.is-right { background: var(--ink); color: var(--field); }
+.choice.is-wrong { opacity: 0.35; text-decoration: line-through; text-decoration-thickness: 0.8cqw; }
+.choice:disabled { cursor: default; }
+.quiz-result { margin: 0; min-height: 1.4em; font: 700 5cqw/1.2 var(--font-display); }
+
+/* Receipt: thermal paper with a torn edge, printed when the slide arrives. */
+.receipt-wrap { overflow: hidden; padding-bottom: 2cqw; }
+.receipt {
+  --paper: #fbf8f1;
+  --paper-ink: #16151b;
+  background: var(--paper);
+  color: var(--paper-ink);
+  padding: 5cqw 5.4cqw 7cqw;
+  font: 500 3.1cqw/1.35 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.4cqw), 95% 100%, 90% calc(100% - 2.4cqw), 85% 100%, 80% calc(100% - 2.4cqw), 75% 100%, 70% calc(100% - 2.4cqw), 65% 100%, 60% calc(100% - 2.4cqw), 55% 100%, 50% calc(100% - 2.4cqw), 45% 100%, 40% calc(100% - 2.4cqw), 35% 100%, 30% calc(100% - 2.4cqw), 25% 100%, 20% calc(100% - 2.4cqw), 15% 100%, 10% calc(100% - 2.4cqw), 5% 100%, 0 calc(100% - 2.4cqw));
+}
+.slide.is-live .receipt { animation: receipt-print 1.1s steps(14, end) backwards; }
+@keyframes receipt-print { from { transform: translateY(-100%); } }
+.receipt-title { text-align: center; font-weight: 600; letter-spacing: 0.12em; }
+.receipt-sub { text-align: center; opacity: 0.7; margin-bottom: 3cqw; }
+.receipt-line { display: flex; gap: 1.6cqw; align-items: baseline; }
+.receipt-line span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.receipt-line .leader { flex: 1; border-bottom: 0.4cqw dotted currentColor; transform: translateY(-0.8cqw); min-width: 2cqw; }
+.receipt-rule { border-top: 0.4cqw dashed currentColor; margin: 2.4cqw 0; }
+.receipt-total { font-weight: 700; font-size: 3.6cqw; }
+.receipt-foot { text-align: center; margin-top: 3cqw; letter-spacing: 0.12em; opacity: 0.75; }
+
+/* Persona code. */
+.code-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6cqw; }
+.code-tiles div { border: 0.5cqw solid var(--ink); padding: 2cqw 0 1.6cqw; display: grid; justify-items: center; gap: 0.8cqw; }
+.code-tiles b { font: 800 11cqw/0.9 var(--font-display); }
+.code-tiles span { font: 500 2.3cqw/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.traits { list-style: none; margin: 0; padding: 0; display: grid; gap: 2cqw; }
+.traits li { display: grid; grid-template-columns: 18cqw 1fr 18cqw; align-items: center; gap: 2cqw; font: 500 2.5cqw/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.traits li span:last-child { text-align: right; }
+.traits li span.is-winner { font-weight: 700; color: var(--ink); }
+.traits li span:not(.is-winner) { color: var(--soft); }
+.trait-track { position: relative; height: 1.2cqw; background: var(--ghost); }
+.trait-track i { position: absolute; top: 50%; left: var(--at); width: 3cqw; height: 3cqw; translate: -50% -50%; background: var(--ink); }
+
 @media (prefers-reduced-motion: reduce) {
   .screen { transition: none; }
   .tick.is-live i { animation: none; width: 100%; }
-  .slide.is-live .block i.on, .slide.is-live .slide-core > * { animation: none; }
+  .slide.is-live .slide-core > *, .slide.is-live .receipt, .slide.is-live .start, .typed::after { animation: none; }
 }
 </style>
 
 <main class="screen tone-blue" id="screen" aria-roledescription="carousel" aria-label="Claude Code Wrapped">
+  <canvas class="field-canvas" id="field-canvas" aria-hidden="true"></canvas>
   <div class="ticks" id="ticks" aria-hidden="true"></div>
   <div class="bar bar-top">
     <span id="wordmark">claude code wrapped</span>
     <span class="bar-group">
       <button type="button" id="share" class="is-primary" data-open-share>Share</button>
+      <button type="button" id="sound" aria-pressed="false">Sound</button>
       <button type="button" id="pause" aria-pressed="false">Pause</button>
     </span>
   </div>
   <div id="slides"></div>
+  <canvas class="wipe-canvas" id="wipe-canvas" aria-hidden="true"></canvas>
   <div class="bar bar-bottom">
     <button type="button" id="previous">Back</button>
     <span id="counter" aria-live="polite"></span>
@@ -302,6 +368,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     'T': ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
     'h': ['10000', '10000', '10110', '11001', '10001', '10001', '10001'],
     '+': ['00000', '00100', '00100', '11111', '00100', '00100', '00000'],
+    '$': ['00100', '01111', '10100', '01110', '00101', '11110', '00100'],
     '.': ['0', '0', '0', '0', '0', '0', '1'],
     ',': ['00', '00', '00', '00', '00', '01', '10'],
     ' ': ['00', '00', '00', '00', '00', '00', '00'],
@@ -342,14 +409,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 
   function blockNumeral(text) {
     const columns = glyphColumns(text);
-    let litOrder = 0;
     let cells = '';
     for (let row = 0; row < GLYPH_ROWS; row += 1) {
-      for (const column of columns) {
-        cells += column[row] ? `<i class="on" style="--n:${litOrder++}"></i>` : '<i></i>';
-      }
+      for (const column of columns) cells += column[row] ? '<i class="on"></i>' : '<i></i>';
     }
-    return `<div class="block" style="--cols:${columns.length}" role="img" aria-label="${escapeHtml(text)}">${cells}</div>`;
+    return `<div class="block" data-roll="${escapeHtml(text)}" style="--cols:${columns.length}" role="img" aria-label="${escapeHtml(text)}">${cells}</div>`;
+  }
+
+  function dollars(usd) {
+    const fractionDigits = usd < 100 ? 2 : 0;
+    return `$${usd.toLocaleString('en-US', { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits })}`;
   }
 
   function valueRows(items, { ranked = false, format = whole } = {}) {
@@ -367,17 +436,71 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   }
 
   const nameList = (items, prefix = '') => items.map((item) => `${prefix}${item.name}`).join(', ');
-  const slide = (id, tone, command, core, fine = '') => ({ id, tone, command, core, fine });
+  const slide = (id, tone, command, core, fine = '', { waitsForPerson = false } = {}) => ({ id, tone, command, core, fine, waitsForPerson });
+  const parallel = (averageSessions) => averageSessions.toFixed(1).replace(/\.0$/, '');
+  const MEANINGFUL_PARALLELISM = 1.2;
 
   function introSlide({ meta, totals }) {
+    const hello = meta.name ? `${escapeHtml(meta.name)}, this is` : 'This is';
+    const demoNote = meta.demo ? ' These numbers are invented demo data.' : '';
     return slide(
       'intro',
       'blue',
       `agent-wrapped --year ${meta.year}`,
-      `${blockNumeral(String(meta.year))}
+      `<p class="cover-hello">${hello}</p>
+       ${blockNumeral(String(meta.year))}
        <h1 class="lede">Your year in Claude Code</h1>
-       <p class="note">First session on ${dayLabel(totals.firstDay)}. Active on ${plural(totals.activeDays, 'day')} since.</p>`,
-      `Built from ${plural(meta.transcriptsRead, 'transcript')} on this machine. Tap or press the right arrow to go on.`,
+       <p class="note">First session on ${dayLabel(totals.firstDay)}. Active on ${plural(totals.activeDays, 'day')} since.</p>
+       <div class="start-row">
+         <button type="button" class="start" data-start="with-sound">Start</button>
+         <button type="button" class="start-quiet" data-start="quiet">Start without sound</button>
+       </div>`,
+      `Built from ${plural(meta.transcriptsRead, 'transcript')} on this machine. Nothing leaves it.${demoNote}`,
+      { waitsForPerson: true },
+    );
+  }
+
+  function firstPromptSlide({ firstPrompt }) {
+    if (!firstPrompt) return null;
+    const place = firstPrompt.project ? ` · ${escapeHtml(firstPrompt.project)}` : '';
+    return slide(
+      'first-prompt',
+      'black',
+      'head -n 1 ~/.claude/history',
+      `<h2 class="lede lede-small">It started with this</h2>
+       <p class="meta-line">${dayLabel(firstPrompt.date)}${place}</p>
+       <p class="typed" data-type-text="${escapeHtml(firstPrompt.text)}" aria-label="${escapeHtml(firstPrompt.text)}"></p>`,
+      'Your first prompt of the year with four words or more. It stays on this page; share cards never show it.',
+    );
+  }
+
+  function quizChoices(answer) {
+    const roundForGuess = (hours) => {
+      const step = hours >= 1000 ? 50 : hours >= 100 ? 10 : 1;
+      return Math.max(1, Math.round(hours / step) * step);
+    };
+    const decoys = [roundForGuess(answer * 0.4), roundForGuess(answer * 2.3)];
+    const answerSlot = Math.round(answer) % 3;
+    const choices = [...decoys];
+    choices.splice(answerSlot, 0, Math.round(answer));
+    return choices;
+  }
+
+  function quizSlide({ totals }) {
+    const answer = hoursOf(totals.wallClockMs);
+    if (answer < 3) return null;
+    const choices = quizChoices(answer)
+      .map((hours) => `<button type="button" class="choice" data-quiz-choice="${hours}" data-quiz-answer="${Math.round(answer)}">${whole(hours)}<small>hours</small></button>`)
+      .join('');
+    return slide(
+      'quiz',
+      'magenta',
+      'read -p "guess> "',
+      `<h2 class="lede">Quick guess. How many hours did you spend with Claude Code?</h2>
+       <div class="choices">${choices}</div>
+       <p class="quiz-result" data-quiz-result aria-live="polite"></p>`,
+      'Pick one. The story goes on after you answer.',
+      { waitsForPerson: true },
     );
   }
 
@@ -397,18 +520,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   }
 
   function hoursSlide({ totals }) {
+    const wallClockHours = hoursOf(totals.wallClockMs);
+    if (wallClockHours < 1) return null;
     const sessionHours = hoursOf(totals.activeMs);
-    if (sessionHours < 1) return null;
-    const nonstopDays = Math.round(sessionHours / HOURS_PER_DAY);
+    const parallelLine = totals.averageParallelSessions >= MEANINGFUL_PARALLELISM
+      ? `Claude logged ${whole(sessionHours)} session hours, because you ran ${parallel(totals.averageParallelSessions)} sessions at once on average.`
+      : `That is ${plural(Math.round(wallClockHours / HOURS_PER_DAY), 'day')} of nonstop work, across ${plural(totals.sessions, 'session')}.`;
     return slide(
       'hours',
       'red',
       'uptime',
-      `<h2 class="lede">Claude worked</h2>
-       ${blockNumeral(compact(sessionHours))}
-       <p class="unit">session hours</p>
-       <p class="note">That is ${plural(nonstopDays, 'day')} of nonstop work, spread over ${plural(totals.sessions, 'session')}.</p>`,
-      `Session hours count the time a session was busy; a pause of more than 5 minutes does not count. Claude spent ${whole(hoursOf(totals.thinkingMs))} hours thinking.`,
+      `<h2 class="lede">You spent</h2>
+       ${blockNumeral(compact(wallClockHours))}
+       <p class="unit">hours with Claude Code</p>
+       <p class="note">${parallelLine}</p>`,
+      `An hour counts when at least one session was busy, so parallel sessions count once. A pause longer than 5 minutes does not count. Claude also spent ${whole(hoursOf(totals.thinkingMs))} hours thinking.`,
     );
   }
 
@@ -587,18 +713,70 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   }
 
   function wordsSlide({ words, totals }) {
-    if (totals.prompts === 0) return null;
-    const chips = words.topWords.length > 0 ? `<ul class="chips">${words.topWords.map((word) => `<li>${escapeHtml(word.name)}</li>`).join('')}</ul>` : '';
+    if (totals.prompts === 0 || words.topWords.length === 0) return null;
+    const chips = `<ul class="chips">${words.topWords.map((word) => `<li>${escapeHtml(word.name)}</li>`).join('')}</ul>`;
     return slide(
       'words',
       'magenta',
-      'grep -ci please prompts.log',
-      `<h2 class="lede">You said please</h2>
-       ${blockNumeral(compact(words.pleases))}
-       <p class="unit">${words.pleases === 1 ? 'time' : 'times'}</p>
-       <p class="note">You said thanks ${plural(words.thanks, 'time')}, swore ${plural(words.curses, 'time')} and typed ${plural(words.shoutedWords, 'word')} in capitals.</p>
-       ${chips}`,
-      `${chips ? 'The chips are the words you typed most. ' : ''}You interrupted Claude ${plural(totals.interrupts, 'time')}, approved ${plural(words.approvals, 'permission request')} and refused ${whole(words.rejections)}.`,
+      'sort | uniq -c | sort -rn | head',
+      `<h2 class="lede">Your words of the year</h2>
+       ${chips}
+       <p class="note">Your typical prompt was ${plural(words.medianPromptWords, 'word')} long, and ${whole(words.questions)} of them were questions.</p>`,
+      `The words you typed most, after common words are left out. You typed ${plural(words.shoutedWords, 'word')} in capitals, approved ${plural(words.approvals, 'permission request')} and refused ${whole(words.rejections)}.`,
+    );
+  }
+
+  function receiptLines(receipts) {
+    return [
+      ['Please', receipts.pleases],
+      ['Thank you', receipts.thanks],
+      ['"Absolutely right"', receipts.absolutelyRight],
+      ['Esc mid-answer', receipts.interrupts],
+      ['"That\'s wrong"', receipts.pushbacks],
+      ['Swears', receipts.curses],
+      ['Commits', receipts.commits],
+      ['Pushes', receipts.pushes],
+    ].filter(([, count]) => count > 0);
+  }
+
+  function receiptSlide({ meta, totals, receipts, value }) {
+    const lines = receiptLines(receipts);
+    if (lines.length === 0) return null;
+    const items = lines
+      .map(([label, count]) => `<div class="receipt-line"><span>${escapeHtml(label)}</span><span class="leader"></span><span>${whole(count)}</span></div>`)
+      .join('');
+    const total = value.apiListPriceUsd > 0
+      ? `<div class="receipt-rule"></div><div class="receipt-line receipt-total"><span>AT API LIST PRICES</span><span class="leader"></span><span>${dollars(value.apiListPriceUsd)}</span></div>`
+      : '';
+    return slide(
+      'receipt',
+      'blue',
+      'lpr receipt.txt',
+      `<h2 class="lede">We kept the receipt</h2>
+       <div class="receipt-wrap"><div class="receipt" role="table" aria-label="Your Claude Code receipt">
+         <div class="receipt-title">CLAUDE CODE · ${meta.year}</div>
+         <div class="receipt-sub">${dayLabel(totals.firstDay)} to ${dayLabel(totals.lastDay)}</div>
+         ${items}
+         ${total}
+         <div class="receipt-foot">THANK YOU FOR PROMPTING</div>
+       </div></div>`,
+      '"Absolutely right" counts the times Claude told you "You\'re absolutely right". "That\'s wrong" counts prompts where you pushed back. Commits and pushes count git commands Claude ran.',
+    );
+  }
+
+  function valueSlide({ value }) {
+    if (value.apiListPriceUsd < 1) return null;
+    const unpricedReplies = `${whole(value.unpricedReplies)} ${value.unpricedReplies === 1 ? 'reply' : 'replies'}`;
+    const unpriced = value.unpricedReplies > 0 ? ` ${unpricedReplies} from models with no list price are left out.` : '';
+    return slide(
+      'value',
+      'green',
+      'claude cost --year',
+      `<h2 class="lede">At API list prices, your year comes to</h2>
+       ${blockNumeral(`$${compact(value.apiListPriceUsd)}`)}
+       <p class="note">That is about ${dollars(value.perActiveDayUsd)} for every day you used Claude Code.</p>
+       ${valueRows(value.byModel.slice(0, 4).map((model) => ({ name: model.label, value: model.usd })), { format: dollars })}`,
+      `Priced from the token usage saved with each reply, at ${escapeHtml(value.source)}. It is not what you paid: a subscription bills differently.${unpriced}`,
     );
   }
 
@@ -619,14 +797,27 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   }
 
   function personaSlide({ persona }) {
+    const tiles = persona.traits.map((trait) => `<div><b>${trait.letter}</b><span>${escapeHtml(trait.word)}</span></div>`).join('');
+    const bars = persona.traits
+      .map((trait) => {
+        const isLeftWinner = trait.word === trait.leftWord;
+        return `<li>
+          <span class="${isLeftWinner ? 'is-winner' : ''}">${escapeHtml(trait.leftWord)}</span>
+          <span class="trait-track"><i style="--at:${((1 - trait.strength) * 100).toFixed(1)}%"></i></span>
+          <span class="${isLeftWinner ? '' : 'is-winner'}">${escapeHtml(trait.rightWord)}</span>
+        </li>`;
+      })
+      .join('');
     return slide(
       'persona',
       'red',
       'whoami',
       `<h2 class="lede lede-small">Your Claude Code persona</h2>
        <p class="mega">${escapeHtml(persona.name)}</p>
-       <p class="quote">${escapeHtml(persona.line)}</p>
-       <p class="note">${escapeHtml(persona.evidence)}</p>`,
+       <div class="code-tiles" role="img" aria-label="Your code: ${escapeHtml(persona.code)}">${tiles}</div>
+       <ul class="traits">${bars}</ul>
+       <p class="note">${escapeHtml(persona.line)} ${escapeHtml(persona.evidence)}</p>`,
+      `Each letter is one measured habit. ${persona.traits.map((trait) => `${trait.letter}: ${escapeHtml(trait.meaning)}`).join(' ')}`,
     );
   }
 
@@ -636,18 +827,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
       ['Top project', projects[0]?.name],
       ['Top skill', skills[0]?.name],
       ['Model', models[0]?.label],
-      ['Persona', persona.name],
+      ['Persona', `${persona.name} · ${persona.code}`],
     ].filter(([, value]) => value);
   }
 
-  function summaryTiles({ totals, tokens, fleet, code }) {
+  function summaryTiles({ totals, tokens, fleet, value }) {
     return [
-      ['Session hours', compact(hoursOf(totals.activeMs))],
+      ['Hours', compact(hoursOf(totals.wallClockMs))],
       ['Prompts', compact(totals.prompts)],
       ['Tokens', compact(tokens.total)],
       ['Tool calls', compact(totals.toolCalls)],
       ['Subagents', compact(fleet.subagentRuns)],
-      ['Lines written', compact(code.linesAdded)],
+      ['At list prices', `$${compact(value.apiListPriceUsd)}`],
     ];
   }
 
@@ -677,8 +868,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   }
 
   const slides = [
-    introSlide, promptsSlide, hoursSlide, tokensSlide, toolsSlide, projectsSlide, rhythmSlide, calendarSlide,
-    marathonSlide, fleetSlide, skillsSlide, codeSlide, wordsSlide, modelsSlide, personaSlide, summarySlide,
+    introSlide, firstPromptSlide, promptsSlide, quizSlide, hoursSlide, tokensSlide, toolsSlide, projectsSlide,
+    rhythmSlide, calendarSlide, marathonSlide, fleetSlide, skillsSlide, codeSlide, wordsSlide, receiptSlide,
+    valueSlide, modelsSlide, personaSlide, summarySlide,
   ]
     .map((build) => build(report))
     .filter(Boolean);
@@ -688,12 +880,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   const ticksHost = document.getElementById('ticks');
   const counter = document.getElementById('counter');
   const pauseButton = document.getElementById('pause');
+  const soundButton = document.getElementById('sound');
   const previousButton = document.getElementById('previous');
   const nextButton = document.getElementById('next');
   const lastIndex = slides.length - 1;
   let currentIndex = 0;
 
-  document.getElementById('wordmark').textContent = `claude code wrapped ${report.meta.year}`;
+  document.getElementById('wordmark').textContent = `wrapped ${report.meta.year}`;
   slidesHost.innerHTML = slides
     .map(
       (item, index) => `<section class="slide" data-slide="${item.id}" aria-roledescription="slide" aria-label="${index + 1} of ${slides.length}" hidden>
@@ -707,23 +900,351 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
   const slideElements = [...slidesHost.children];
   const tickElements = [...ticksHost.children];
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const WIPE_CELLS_ACROSS = 14;
+  const WIPE_COVER_MS = 170;
+  const WIPE_REVEAL_MS = 230;
+  const ROLL_SETTLE_FIRST_MS = 260;
+  const ROLL_SETTLE_STEP_MS = 110;
+  const TYPE_MS_PER_CHARACTER = 26;
+  const QUIZ_REVEAL_MS = 1600;
+  const DIGITS = '0123456789';
+  let wipe = null;
+  let typingTimer = null;
+  let rollFrame = null;
+
   function show(index) {
-    currentIndex = Math.min(lastIndex, Math.max(0, index));
+    const nextIndex = Math.min(lastIndex, Math.max(0, index));
+    if (nextIndex === currentIndex && slideElements[currentIndex].classList.contains('is-live')) return;
+    if (prefersReducedMotion || !slideElements[currentIndex].classList.contains('is-live')) {
+      applySlide(nextIndex);
+      return;
+    }
+    pixelWipe(slides[nextIndex].tone, () => applySlide(nextIndex));
+  }
+
+  function applySlide(index) {
+    currentIndex = index;
     slideElements.forEach((element, elementIndex) => {
       const isCurrent = elementIndex === currentIndex;
       element.hidden = !isCurrent;
       element.classList.toggle('is-live', isCurrent);
     });
+    const waits = slides[currentIndex].waitsForPerson;
     tickElements.forEach((tick, tickIndex) => {
       tick.classList.toggle('is-done', tickIndex < currentIndex);
-      tick.classList.toggle('is-live', tickIndex === currentIndex && currentIndex < lastIndex);
+      tick.classList.toggle('is-live', tickIndex === currentIndex && currentIndex < lastIndex && !waits);
     });
     screen.className = `screen tone-${slides[currentIndex].tone}${screen.classList.contains('is-paused') ? ' is-paused' : ''}`;
     counter.textContent = `${currentIndex + 1} / ${slides.length}`;
     previousButton.disabled = currentIndex === 0;
     nextButton.disabled = currentIndex === lastIndex;
     rememberSlideInAddress(slides[currentIndex].id);
+    field.retone();
+    sound.setLevel(currentIndex / lastIndex);
+    if (currentIndex > 0) sound.reveal();
+    animateSlide(slideElements[currentIndex]);
   }
+
+  /* The pixel wipe: cells of the next colour fill the screen in random order, the slide changes underneath, then the cells clear. */
+  function pixelWipe(nextTone, swap) {
+    if (wipe) {
+      cancelAnimationFrame(wipe.frame);
+      wipe.swap();
+    }
+    const canvas = document.getElementById('wipe-canvas');
+    const box = canvas.getBoundingClientRect();
+    const pixelRatio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(box.width * pixelRatio);
+    canvas.height = Math.round(box.height * pixelRatio);
+    const context = canvas.getContext('2d');
+    const cell = canvas.width / WIPE_CELLS_ACROSS;
+    const rows = Math.ceil(canvas.height / cell);
+    const order = [...Array(WIPE_CELLS_ACROSS * rows).keys()].sort(() => Math.random() - 0.5);
+    const color = paletteOf(nextTone).field;
+    const startedAt = performance.now();
+    let hasSwapped = false;
+    const finishSwap = () => {
+      if (hasSwapped) return;
+      hasSwapped = true;
+      swap();
+    };
+    const paintCells = (share) => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = color;
+      const count = Math.round(order.length * share);
+      for (let index = 0; index < count; index += 1) {
+        const cellIndex = order[index];
+        context.fillRect((cellIndex % WIPE_CELLS_ACROSS) * cell, Math.floor(cellIndex / WIPE_CELLS_ACROSS) * cell, Math.ceil(cell), Math.ceil(cell));
+      }
+    };
+    const step = (now) => {
+      const elapsed = now - startedAt;
+      if (elapsed < WIPE_COVER_MS) {
+        paintCells(elapsed / WIPE_COVER_MS);
+      } else if (elapsed < WIPE_COVER_MS + WIPE_REVEAL_MS) {
+        finishSwap();
+        paintCells(1 - (elapsed - WIPE_COVER_MS) / WIPE_REVEAL_MS);
+      } else {
+        finishSwap();
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        wipe = null;
+        return;
+      }
+      wipe.frame = requestAnimationFrame(step);
+    };
+    wipe = { frame: requestAnimationFrame(step), swap: finishSwap };
+  }
+
+  function animateSlide(element) {
+    clearTimeout(typingTimer);
+    cancelAnimationFrame(rollFrame);
+    const blocks = [...element.querySelectorAll('.block[data-roll]')];
+    const typed = element.querySelector('[data-type-text]');
+    if (typed) typeOut(typed);
+    if (!prefersReducedMotion && blocks.length > 0) rollNumerals(blocks);
+  }
+
+  function typeOut(target) {
+    const text = target.dataset.typeText;
+    if (prefersReducedMotion) {
+      target.textContent = text;
+      return;
+    }
+    let shown = 0;
+    target.textContent = '';
+    const typeNext = () => {
+      shown += 1;
+      target.textContent = text.slice(0, shown);
+      if (shown % 3 === 0) sound.key();
+      if (shown < text.length) typingTimer = setTimeout(typeNext, TYPE_MS_PER_CHARACTER);
+    };
+    typingTimer = setTimeout(typeNext, 400);
+  }
+
+  /* The slot roll: each digit spins through random digits, then lands left to right. Other characters stay put, so the grid never changes size. */
+  function rollNumerals(blocks) {
+    const startedAt = performance.now();
+    const paint = (block, text) => {
+      const columns = glyphColumns(text);
+      const cells = block.children;
+      let cellIndex = 0;
+      for (let row = 0; row < GLYPH_ROWS; row += 1) {
+        for (const column of columns) {
+          cells[cellIndex].classList.toggle('on', column[row]);
+          cellIndex += 1;
+        }
+      }
+    };
+    const step = (now) => {
+      const elapsed = now - startedAt;
+      let isRolling = false;
+      for (const block of blocks) {
+        const finalText = block.dataset.roll;
+        const frameText = [...finalText]
+          .map((char, position) => {
+            const settlesAt = ROLL_SETTLE_FIRST_MS + position * ROLL_SETTLE_STEP_MS;
+            if (!DIGITS.includes(char) || elapsed >= settlesAt) return char;
+            isRolling = true;
+            return DIGITS[Math.floor(Math.random() * DIGITS.length)];
+          })
+          .join('');
+        paint(block, frameText);
+      }
+      if (isRolling) rollFrame = requestAnimationFrame(step);
+    };
+    rollFrame = requestAnimationFrame(step);
+  }
+
+  /* The idle field: a few cells under the slide light up and fade, like a terminal that is thinking. */
+  const field = (() => {
+    const canvas = document.getElementById('field-canvas');
+    const context = canvas.getContext('2d');
+    const CELLS_ACROSS = 18;
+    const LIT_CELLS = 16;
+    const FADE_MS = 2400;
+    let ink = '#ffffff';
+    let cell = 0;
+    let rows = 0;
+    let lit = [];
+    const resize = () => {
+      const box = canvas.getBoundingClientRect();
+      const pixelRatio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(box.width * pixelRatio);
+      canvas.height = Math.round(box.height * pixelRatio);
+      cell = canvas.width / CELLS_ACROSS;
+      rows = Math.ceil(canvas.height / cell);
+    };
+    const newCell = (now) => ({ x: Math.floor(Math.random() * CELLS_ACROSS), y: Math.floor(Math.random() * rows), bornAt: now + Math.random() * FADE_MS });
+    const draw = (now) => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = ink;
+      lit = lit.map((spot) => (now - spot.bornAt > FADE_MS ? newCell(now) : spot));
+      for (const spot of lit) {
+        const age = (now - spot.bornAt) / FADE_MS;
+        if (age < 0) continue;
+        context.globalAlpha = 0.07 * Math.sin(Math.PI * age);
+        context.fillRect(spot.x * cell + cell * 0.06, spot.y * cell + cell * 0.06, cell * 0.88, cell * 0.88);
+      }
+      context.globalAlpha = 1;
+      if (!document.hidden) requestAnimationFrame(draw);
+    };
+    return {
+      start() {
+        resize();
+        window.addEventListener('resize', resize);
+        if (prefersReducedMotion) return;
+        const now = performance.now();
+        lit = Array.from({ length: LIT_CELLS }, () => newCell(now));
+        requestAnimationFrame(draw);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) requestAnimationFrame(draw);
+        });
+      },
+      retone() {
+        ink = paletteOf(slides[currentIndex].tone).ink;
+      },
+    };
+  })();
+
+  /* Sound: a small chiptune made in the browser. Layers join as the story goes on; each new slide gets a blip. */
+  const sound = (() => {
+    const BEATS_PER_MINUTE = 112;
+    const STEPS_PER_BEAT = 4;
+    const STEPS_PER_BAR = 16;
+    const LOOKAHEAD_S = 0.12;
+    const SCHEDULER_MS = 25;
+    const MASTER_VOLUME = 0.11;
+    const CHORDS = [
+      [57, 60, 64],
+      [53, 57, 60],
+      [48, 52, 55],
+      [55, 59, 62],
+    ];
+    const LEAD = [76, null, 74, 72, null, 72, 74, null, 76, null, 79, null, 76, 74, null, null];
+    const LAYERS = ['bass', 'arpeggio', 'hats', 'drums', 'lead'];
+    let context = null;
+    let master = null;
+    let noise = null;
+    let isOn = false;
+    let level = 0;
+    let step = 0;
+    let nextStepAt = 0;
+    let timer = null;
+
+    const frequencyOf = (midiNote) => 440 * 2 ** ((midiNote - 69) / 12);
+    const secondsPerStep = () => 60 / BEATS_PER_MINUTE / STEPS_PER_BEAT;
+    const layerOn = (name) => LAYERS.indexOf(name) <= level;
+
+    function tone(midiNote, at, length, { type = 'square', volume = 0.3, slideTo = null } = {}) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequencyOf(midiNote), at);
+      if (slideTo !== null) oscillator.frequency.exponentialRampToValueAtTime(frequencyOf(slideTo), at + length);
+      gain.gain.setValueAtTime(volume, at);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      oscillator.connect(gain).connect(master);
+      oscillator.start(at);
+      oscillator.stop(at + length + 0.02);
+    }
+
+    function hiss(at, length, volume, highpassHz) {
+      const source = context.createBufferSource();
+      const filter = context.createBiquadFilter();
+      const gain = context.createGain();
+      source.buffer = noise;
+      filter.type = 'highpass';
+      filter.frequency.value = highpassHz;
+      gain.gain.setValueAtTime(volume, at);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      source.connect(filter).connect(gain).connect(master);
+      source.start(at);
+      source.stop(at + length);
+    }
+
+    function playStep(stepIndex, at) {
+      const bar = Math.floor(stepIndex / STEPS_PER_BAR) % CHORDS.length;
+      const inBar = stepIndex % STEPS_PER_BAR;
+      const chord = CHORDS[bar];
+      const length = secondsPerStep();
+      if (layerOn('bass') && inBar % 2 === 0) tone(chord[0] - 24, at, length * 1.8, { type: 'triangle', volume: 0.5 });
+      if (layerOn('arpeggio')) tone(chord[inBar % chord.length] + 12, at, length * 0.9, { volume: 0.12 });
+      if (layerOn('hats') && inBar % 4 === 2) hiss(at, 0.04, 0.18, 7000);
+      if (layerOn('drums') && inBar % 8 === 0) tone(48, at, 0.16, { type: 'sine', volume: 0.7, slideTo: 30 });
+      if (layerOn('drums') && inBar % 8 === 4) hiss(at, 0.12, 0.3, 1800);
+      const leadNote = LEAD[inBar];
+      if (layerOn('lead') && leadNote !== null) tone(leadNote, at, length * 1.6, { volume: 0.09 });
+    }
+
+    function schedule() {
+      while (nextStepAt < context.currentTime + LOOKAHEAD_S) {
+        playStep(step, nextStepAt);
+        step += 1;
+        nextStepAt += secondsPerStep();
+      }
+    }
+
+    function ensureContext() {
+      if (context) return true;
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+      if (!AudioEngine) return false;
+      context = new AudioEngine();
+      master = context.createGain();
+      master.gain.value = MASTER_VOLUME;
+      master.connect(context.destination);
+      noise = context.createBuffer(1, context.sampleRate * 0.5, context.sampleRate);
+      const samples = noise.getChannelData(0);
+      for (let index = 0; index < samples.length; index += 1) samples[index] = Math.random() * 2 - 1;
+      return true;
+    }
+
+    function setOn(wantsOn) {
+      if (wantsOn && !ensureContext()) return;
+      isOn = wantsOn;
+      soundButton.textContent = isOn ? 'Mute' : 'Sound';
+      soundButton.setAttribute('aria-pressed', String(isOn));
+      if (!context) return;
+      if (isOn) {
+        context.resume();
+        nextStepAt = context.currentTime + 0.05;
+        clearInterval(timer);
+        timer = setInterval(schedule, SCHEDULER_MS);
+      } else {
+        clearInterval(timer);
+        context.suspend();
+      }
+    }
+
+    return {
+      toggle: () => setOn(!isOn),
+      setOn,
+      setLevel(progress) {
+        level = Math.min(LAYERS.length - 1, Math.floor(progress * LAYERS.length));
+      },
+      pause() {
+        if (context && isOn) context.suspend();
+      },
+      resume() {
+        if (context && isOn) context.resume();
+      },
+      reveal() {
+        if (!isOn) return;
+        const at = context.currentTime + 0.01;
+        tone(72, at, 0.09, { volume: 0.18 });
+        tone(79, at + 0.06, 0.12, { volume: 0.16 });
+      },
+      key() {
+        if (isOn) hiss(context.currentTime + 0.005, 0.02, 0.08, 4000);
+      },
+      verdict(isRight) {
+        if (!isOn) return;
+        const at = context.currentTime + 0.01;
+        const notes = isRight ? [72, 76, 79, 84] : [64, 60, 55];
+        notes.forEach((note, index) => tone(note, at + index * 0.08, 0.14, { volume: 0.2 }));
+      },
+    };
+  })();
 
   function rememberSlideInAddress(slideId) {
     try {
@@ -741,12 +1262,49 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     screen.classList.toggle('is-paused', isPaused);
     pauseButton.textContent = isPaused ? 'Play' : 'Pause';
     pauseButton.setAttribute('aria-pressed', String(isPaused));
+    if (isPaused) sound.pause();
+    else sound.resume();
+  }
+
+  function answerQuiz(choiceButton) {
+    const slideElement = choiceButton.closest('.slide');
+    const answer = Number(choiceButton.dataset.quizAnswer);
+    const isRight = Number(choiceButton.dataset.quizChoice) === answer;
+    slideElement.querySelectorAll('[data-quiz-choice]').forEach((button) => {
+      button.disabled = true;
+      const isAnswer = Number(button.dataset.quizChoice) === answer;
+      button.classList.toggle('is-right', isAnswer);
+      button.classList.toggle('is-wrong', button === choiceButton && !isAnswer);
+    });
+    slideElement.querySelector('[data-quiz-result]').textContent = isRight ? 'Right on. You know yourself.' : `Not quite. It was ${whole(answer)} hours.`;
+    sound.verdict(isRight);
+    const quizIndex = slideElements.indexOf(slideElement);
+    setTimeout(() => {
+      if (currentIndex === quizIndex) show(quizIndex + 1);
+    }, QUIZ_REVEAL_MS);
+  }
+
+  function start(withSound) {
+    sound.setOn(withSound);
+    setPaused(false);
+    show(1);
   }
 
   ticksHost.addEventListener('animationend', () => show(currentIndex + 1));
   previousButton.addEventListener('click', () => show(currentIndex - 1));
   nextButton.addEventListener('click', () => show(currentIndex + 1));
   pauseButton.addEventListener('click', () => setPaused(!screen.classList.contains('is-paused')));
+  soundButton.addEventListener('click', () => sound.toggle());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sound.pause();
+    else if (!screen.classList.contains('is-paused')) sound.resume();
+  });
+  slidesHost.addEventListener('click', (event) => {
+    const startButton = event.target.closest('[data-start]');
+    if (startButton) start(startButton.dataset.start === 'with-sound');
+    const choiceButton = event.target.closest('[data-quiz-choice]');
+    if (choiceButton && !choiceButton.disabled) answerQuiz(choiceButton);
+  });
 
   screen.addEventListener('click', (event) => {
     if (event.target.closest('button, a, textarea, .sheet')) return;
@@ -765,13 +1323,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     if (isTypingInText || isSpaceOnControl) return;
     if (event.key === 'ArrowRight' || event.key === ' ') show(currentIndex + 1);
     else if (event.key === 'ArrowLeft') show(currentIndex - 1);
+    else if (event.key === 'm' || event.key === 'M') sound.toggle();
+    else if (event.key === 'p' || event.key === 'P') setPaused(!screen.classList.contains('is-paused'));
     else return;
     event.preventDefault();
   });
 
   document.getElementById('replay').addEventListener('click', () => {
     setPaused(false);
-    show(0);
+    show(1);
   });
 
   document.getElementById('copy-summary').addEventListener('click', async (event) => {
@@ -1019,6 +1579,99 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     };
   }
 
+  function codeBlock(context, code, { u, width, palette }) {
+    const gap = 1.8 * u;
+    const tileWidth = (width - gap * (code.length - 1)) / code.length;
+    const tileHeight = tileWidth * 0.95;
+    const line = 0.55 * u;
+    const letterStyle = { weight: 800, size: tileWidth * 0.52, family: DISPLAY_FAMILY };
+    const wordStyle = { weight: 500, size: 2.3 * u, family: MONO_FAMILY, tracking: 0.08 * u };
+    return {
+      height: tileHeight,
+      draw(x, y) {
+        code.forEach((trait, index) => {
+          const left = x + index * (tileWidth + gap);
+          context.strokeStyle = palette.ink;
+          context.lineWidth = line;
+          context.strokeRect(left + line / 2, y + line / 2, tileWidth - line, tileHeight - line);
+          context.fillStyle = palette.ink;
+          context.textAlign = 'center';
+          setFont(context, letterStyle);
+          context.fillText(trait.letter, left + tileWidth / 2, y + tileHeight * 0.14);
+          setFont(context, wordStyle);
+          context.fillText(fitText(context, trait.word.toUpperCase(), tileWidth - 2 * u), left + tileWidth / 2, y + tileHeight * 0.76);
+        });
+        context.textAlign = 'left';
+      },
+    };
+  }
+
+  function receiptBlock(context, receipt, { u, width }) {
+    const paper = '#fbf8f1';
+    const paperInk = '#16151b';
+    const padding = 5 * u;
+    const lineHeight = 4.6 * u;
+    const toothHeight = 2.2 * u;
+    const teeth = 20;
+    const bodyStyle = { weight: 500, size: 3.1 * u, family: MONO_FAMILY };
+    const boldStyle = { weight: 600, size: 3.3 * u, family: MONO_FAMILY, tracking: 0.25 * u };
+    const totalRows = receipt.total ? 2 : 0;
+    const rowCount = 2 + receipt.lines.length + totalRows + 1;
+    const height = padding * 2 + rowCount * lineHeight + toothHeight;
+    const innerWidth = width - 2 * padding;
+    return {
+      height,
+      draw(x, y) {
+        context.fillStyle = paper;
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(x + width, y);
+        const paperBottom = y + height - toothHeight;
+        context.lineTo(x + width, paperBottom);
+        for (let tooth = teeth; tooth >= 0; tooth -= 1) {
+          const toothX = x + (width / teeth) * tooth;
+          context.lineTo(toothX, tooth % 2 === 0 ? paperBottom : paperBottom + toothHeight);
+        }
+        context.closePath();
+        context.fill();
+
+        context.fillStyle = paperInk;
+        let row = y + padding;
+        const center = x + width / 2;
+        const left = x + padding;
+        const right = x + width - padding;
+        setFont(context, boldStyle);
+        context.textAlign = 'center';
+        context.fillText(receipt.title, center, row);
+        row += lineHeight * 2;
+
+        const printLine = (label, value, style) => {
+          setFont(context, style);
+          context.textAlign = 'left';
+          const shownLabel = fitText(context, label, innerWidth * 0.68);
+          context.fillText(shownLabel, left, row);
+          context.textAlign = 'right';
+          context.fillText(value, right, row);
+          const labelEnd = left + context.measureText(shownLabel).width + 1.6 * u;
+          const valueStart = right - context.measureText(value).width - 1.6 * u;
+          context.fillStyle = paperInk;
+          for (let dot = labelEnd; dot < valueStart; dot += 1.4 * u) context.fillRect(dot, row + style.size * 0.82, 0.45 * u, 0.45 * u);
+          row += lineHeight;
+        };
+        receipt.lines.forEach((line) => printLine(line.label, line.value, bodyStyle));
+        if (receipt.total) {
+          for (let dash = left; dash < right; dash += 2 * u) context.fillRect(dash, row + lineHeight * 0.45, 1.1 * u, 0.4 * u);
+          row += lineHeight;
+          printLine(receipt.totalLabel.toUpperCase(), receipt.total, { ...bodyStyle, weight: 700, size: 3.5 * u });
+        }
+        setFont(context, { ...bodyStyle, tracking: 0.25 * u });
+        context.textAlign = 'center';
+        context.fillText('THANK YOU FOR PROMPTING', center, row + lineHeight * 0.3);
+        context.textAlign = 'left';
+      },
+    };
+  }
+
   function cardBlocks(context, card, layout) {
     const { u, width, palette, isSquare, textScale } = layout;
     const words = (content, style) =>
@@ -1026,6 +1679,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
     const blocks = [words(card.headline, { weight: 700, size: 9 * u, tracking: -0.22 * u, lineHeight: 1.02 })];
     if (card.numeral) blocks.push(numeralBlock(context, card.numeral, layout));
     if (card.mega) blocks.push(megaBlock(context, card.mega, layout));
+    if (card.code) blocks.push(codeBlock(context, card.code, layout));
+    if (card.receipt) blocks.push(receiptBlock(context, card.receipt, layout));
     if (card.unit) blocks.push(words(card.unit, { weight: 600, size: 5 * u }));
     if (card.rows) blocks.push(rowsBlock(context, isSquare ? card.rows.slice(0, SQUARE_ROW_LIMIT) : card.rows, layout));
     if (card.bars) blocks.push(barsBlock(context, card, layout));
@@ -1200,6 +1855,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-o
 
   const linkedIndex = indexFromAddress();
   const wasOpenedOnOneSlide = linkedIndex > 0;
+  field.start();
   setPaused(wasOpenedOnOneSlide);
   show(wasOpenedOnOneSlide ? linkedIndex : 0);
 })();

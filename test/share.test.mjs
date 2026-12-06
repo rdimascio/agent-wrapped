@@ -6,10 +6,13 @@ import { renderPage } from '../skills/wrapped/scripts/lib/render.mjs';
 import { buildShare } from '../skills/wrapped/scripts/lib/share.mjs';
 
 const YEAR = 2026;
-const SLIDES_WITH_OWN_CARD = ['prompts', 'hours', 'tokens', 'tools', 'rhythm', 'calendar', 'fleet', 'code', 'words', 'models', 'persona', 'summary'];
+const SLIDES_WITH_OWN_CARD = ['prompts', 'hours', 'tokens', 'tools', 'rhythm', 'calendar', 'fleet', 'code', 'words', 'receipt', 'value', 'models', 'persona', 'summary'];
 
 function namesTheUserChose(report) {
   return [
+    report.meta.name,
+    report.firstPrompt.text,
+    report.firstPrompt.project,
     ...report.projects.map((project) => project.name),
     ...report.skills.map((skill) => skill.name),
     ...report.slashCommands.map((command) => command.name),

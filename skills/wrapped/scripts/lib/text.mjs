@@ -33,16 +33,48 @@ const STOPWORDS = new Set(
   ive youre theyre were heres theres lets gonna wanna`.split(/\s+/),
 );
 
+const ABSOLUTELY_RIGHT = /\byou(?:'|’)?re absolutely right\b|\byou are absolutely right\b/gi;
+const PUSHBACK = new RegExp(
+  [
+    "\\bthat(?:'|’)?s (?:wrong|not right|incorrect|not it|not what i)",
+    "\\byou(?:'|’)?re wrong\\b",
+    '\\byou are wrong\\b',
+    '\\bnot what i (?:asked|said|meant|wanted)\\b',
+    '\\bwrong again\\b',
+    '\\bstill (?:broken|wrong|failing|not working)\\b',
+    "\\b(?:doesn(?:'|’)?t|didn(?:'|’)?t|does not|did not) work\\b",
+    "\\bthat(?:'|’)?s not true\\b",
+  ].join('|'),
+  'i',
+);
+const WHITESPACE_RUN = /\s+/g;
+const FIRST_PROMPT_CHARACTERS = 240;
+
+export function countAbsolutelyRight(replyText) {
+  return replyText.match(ABSOLUTELY_RIGHT)?.length ?? 0;
+}
+
+export function isPushback(promptText) {
+  return PUSHBACK.test(ownWords(promptText));
+}
+
+/** The prompt as a person would quote it: no pasted tags, no attachment markers, one line, cut to a readable length. */
+export function quotablePrompt(promptText) {
+  const oneLine = promptText.replace(TAG_BLOCK, ' ').replace(ATTACHMENT_PLACEHOLDER, ' ').replace(WHITESPACE_RUN, ' ').trim();
+  if (oneLine.length <= FIRST_PROMPT_CHARACTERS) return oneLine;
+  return `${oneLine.slice(0, FIRST_PROMPT_CHARACTERS).replace(/\s+\S*$/, '')}…`;
+}
+
+function ownWords(promptText) {
+  return promptText.replace(TAG_BLOCK, ' ').replace(ATTACHMENT_PLACEHOLDER, ' ').replace(URL, ' ');
+}
+
 /**
  * Reads one typed prompt. Tag blocks, links and file paths are removed first,
  * so pasted context does not count as the user's own words.
  */
 export function analyzePrompt(rawText) {
-  const ownText = rawText
-    .replace(TAG_BLOCK, ' ')
-    .replace(ATTACHMENT_PLACEHOLDER, ' ')
-    .replace(URL, ' ')
-    .replace(PATH_LIKE_TOKEN, ' ');
+  const ownText = ownWords(rawText).replace(PATH_LIKE_TOKEN, ' ');
   const allWords = ownText.match(WORD) ?? [];
   const countedWords = allWords.slice(0, COUNTED_WORDS_PER_PROMPT);
 

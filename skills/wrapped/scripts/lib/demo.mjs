@@ -1,4 +1,5 @@
-import { choosePersona } from './persona.mjs';
+import { choosePersona, personaCode } from './persona.mjs';
+import { PRICES_SOURCE } from './pricing.mjs';
 
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
@@ -16,6 +17,7 @@ export function demoReport(year) {
   const report = {
     meta: {
       year,
+      name: 'Sam',
       generatedAt: new Date(year, 11, 5).toISOString(),
       timezone: 'Europe/Lisbon',
       transcriptsRead: 1284,
@@ -31,6 +33,8 @@ export function demoReport(year) {
       toolCalls: 88_214,
       toolErrors: 2911,
       activeMs: 412 * MS_PER_HOUR,
+      wallClockMs: 286 * MS_PER_HOUR,
+      averageParallelSessions: 412 / 286,
       thinkingMs: 96 * MS_PER_HOUR,
       activeDays: 231,
       promptDays: 224,
@@ -131,6 +135,33 @@ export function demoReport(year) {
       pullRequests: 318,
       topRepository: { name: 'northwind/lighthouse', count: 171 },
     },
+    value: {
+      apiListPriceUsd: 9842.17,
+      perActiveDayUsd: 42.61,
+      byModel: [
+        { label: 'Opus 5.5', usd: 8120.4 },
+        { label: 'Sonnet 5.5', usd: 1604.33 },
+        { label: 'Haiku 5.5', usd: 117.44 },
+      ],
+      unpricedReplies: 0,
+      source: PRICES_SOURCE,
+    },
+    receipts: {
+      pleases: 402,
+      thanks: 137,
+      absolutelyRight: 61,
+      interrupts: 164,
+      pushbacks: 88,
+      commits: 1210,
+      pushes: 640,
+      curses: 12,
+      questions: 911,
+    },
+    firstPrompt: {
+      date: `${year}-01-06`,
+      text: 'set up a vite app with email login and a postgres table for invoices',
+      project: 'lighthouse',
+    },
     words: {
       medianPromptWords: 14,
       questions: 911,
@@ -145,17 +176,22 @@ export function demoReport(year) {
     },
   };
 
-  report.persona = choosePersona({
+  const signals = {
     sessions: report.totals.sessions,
     subagentRuns: report.fleet.subagentRuns,
     peakSessionsInOneHour: report.fleet.peakSessionsInOneHour.sessions,
+    averageParallelSessions: report.totals.averageParallelSessions,
+    medianSessionMinutes: 27,
+    medianPromptWords: report.words.medianPromptWords,
+    eveningPromptShare: 0.12,
     nightPromptShare: 0.04,
     dawnPromptShare: 0.06,
     shellShare: 0.28,
     readShare: 0.52,
     writeShare: 0.26,
     skillCalls: 413,
-  });
+  };
+  report.persona = { ...choosePersona(signals), ...personaCode(signals) };
   return report;
 }
 

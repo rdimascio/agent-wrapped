@@ -1,8 +1,11 @@
-import { WEEKDAYS, compact, dayLabel, hourLabel, hoursOf, plural, whole } from './format.mjs';
+import { WEEKDAYS, compact, dayLabel, dollars, hourLabel, hoursOf, plural, whole } from './format.mjs';
 import { redactReport } from './report.mjs';
 
 const HOURS_PER_DAY = 24;
 const FALLBACK_CARD = 'summary';
+const MEANINGFUL_PARALLELISM = 1.2;
+
+const parallel = (averageSessions) => averageSessions.toFixed(1).replace(/\.0$/, '');
 
 /**
  * Builds the share cards: one small, drawable description per slide, plus the
@@ -45,16 +48,56 @@ const CARD_BUILDERS = {
   },
 
   hours({ meta, totals }) {
+    const wallClockHours = hoursOf(totals.wallClockMs);
+    if (wallClockHours < 1) return null;
     const sessionHours = hoursOf(totals.activeMs);
-    if (sessionHours < 1) return null;
-    const nonstopDays = Math.round(sessionHours / HOURS_PER_DAY);
+    const parallelLine = totals.averageParallelSessions >= MEANINGFUL_PARALLELISM
+      ? `Claude logged ${whole(sessionHours)} session hours, ${parallel(totals.averageParallelSessions)} sessions at once.`
+      : `That is ${plural(Math.round(wallClockHours / HOURS_PER_DAY), 'day')} of nonstop work.`;
     return {
       tone: 'red',
-      headline: 'Claude worked',
-      numeral: compact(sessionHours),
-      unit: `session hours for me in ${meta.year}`,
-      caption: `That is ${plural(nonstopDays, 'day')} of nonstop work across ${plural(totals.sessions, 'session')}.`,
-      sentence: `Claude Code worked ${whole(sessionHours)} session hours for me in ${meta.year}. That is ${plural(nonstopDays, 'day')} nonstop.`,
+      headline: 'I spent',
+      numeral: compact(wallClockHours),
+      unit: `hours with Claude Code in ${meta.year}`,
+      caption: parallelLine,
+      sentence: `I spent ${whole(wallClockHours)} hours with Claude Code in ${meta.year}. ${parallelLine}`,
+    };
+  },
+
+  receipt({ meta, receipts, value }) {
+    const lines = [
+      { label: 'Please', value: receipts.pleases },
+      { label: 'Thank you', value: receipts.thanks },
+      { label: '"Absolutely right"', value: receipts.absolutelyRight },
+      { label: 'Esc mid-answer', value: receipts.interrupts },
+      { label: '"That\'s wrong"', value: receipts.pushbacks },
+      { label: 'Commits', value: receipts.commits },
+      { label: 'Pushes', value: receipts.pushes },
+    ].filter((line) => line.value > 0);
+    if (lines.length === 0) return null;
+    const hasTotal = value.apiListPriceUsd > 0;
+    return {
+      tone: 'yellow',
+      headline: 'The receipt',
+      receipt: {
+        title: `CLAUDE CODE · ${meta.year}`,
+        lines: lines.map((line) => ({ label: line.label, value: whole(line.value) })),
+        totalLabel: hasTotal ? 'At list prices' : null,
+        total: hasTotal ? dollars(value.apiListPriceUsd) : null,
+      },
+      sentence: `My ${meta.year} Claude Code receipt: please ${whole(receipts.pleases)}, thank you ${whole(receipts.thanks)}, Esc ${whole(receipts.interrupts)}.${hasTotal ? ` Total at API list prices: ${dollars(value.apiListPriceUsd)}.` : ''}`,
+    };
+  },
+
+  value({ meta, value }) {
+    if (value.apiListPriceUsd < 1) return null;
+    return {
+      tone: 'green',
+      headline: 'At API list prices',
+      numeral: `$${compact(value.apiListPriceUsd)}`,
+      unit: `of Claude Code in ${meta.year}`,
+      caption: `About ${dollars(value.perActiveDayUsd)} for every active day.`,
+      sentence: `At API list prices, my ${meta.year} in Claude Code comes to ${dollars(value.apiListPriceUsd)}. About ${dollars(value.perActiveDayUsd)} a day.`,
     };
   },
 
@@ -163,31 +206,31 @@ const CARD_BUILDERS = {
       tone: 'red',
       headline: 'My Claude Code persona',
       mega: persona.name,
-      unit: persona.line,
+      code: persona.traits.map((trait) => ({ letter: trait.letter, word: trait.word })),
       caption: persona.evidence,
-      sentence: `My Claude Code persona for ${meta.year}: ${persona.name}. ${persona.evidence}`,
+      sentence: `My Claude Code persona for ${meta.year}: ${persona.name}, ${persona.code}. ${persona.evidence}`,
     };
   },
 
-  summary({ meta, totals, tokens, fleet, code, tools, models, persona }) {
-    const sessionHours = compact(hoursOf(totals.activeMs));
+  summary({ meta, totals, tokens, fleet, code, tools, models, persona, value }) {
+    const hours = compact(hoursOf(totals.wallClockMs));
     return {
       tone: 'white',
       headline: `My ${meta.year} in Claude Code`,
       tiles: [
-        { label: 'Session hours', value: sessionHours },
+        { label: 'Hours', value: hours },
         { label: 'Prompts', value: compact(totals.prompts) },
         { label: 'Tokens', value: compact(tokens.total) },
         { label: 'Tool calls', value: compact(totals.toolCalls) },
         { label: 'Subagents', value: compact(fleet.subagentRuns) },
-        { label: 'Lines written', value: compact(code.linesAdded) },
+        { label: 'At list prices', value: `$${compact(value.apiListPriceUsd)}` },
       ],
       facts: [
         { label: 'Top tool', value: tools[0]?.label },
         { label: 'Model', value: models[0]?.label },
-        { label: 'Persona', value: persona.name },
+        { label: 'Persona', value: `${persona.name} · ${persona.code}` },
       ].filter((fact) => fact.value),
-      sentence: `My ${meta.year} in Claude Code: ${sessionHours} session hours, ${compact(totals.prompts)} prompts, ${compact(tokens.total)} tokens. Persona: ${persona.name}.`,
+      sentence: `My ${meta.year} in Claude Code: ${hours} hours, ${compact(totals.prompts)} prompts, ${compact(tokens.total)} tokens. I'm ${persona.name}, ${persona.code}.`,
     };
   },
 };

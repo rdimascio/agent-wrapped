@@ -65,6 +65,54 @@ const PERSONAS = [
   },
 ];
 
+/**
+ * Four either-or traits, each read from one measured signal against one
+ * threshold. The first letter of each winning side makes the code, such as
+ * "FNLC". `strength` is how far the signal sits toward the trait's first
+ * side, capped to 0..1, for the bars on the page.
+ */
+const TRAITS = [
+  {
+    sides: ['Fleet', 'Pair'],
+    signal: (signals) => Math.max(signals.averageParallelSessions / 1.5, signals.subagentRuns / Math.max(1, signals.sessions)),
+    meaning: ['You ran sessions side by side and sent out subagents.', 'One session at a time, side by side with Claude.'],
+  },
+  {
+    sides: ['Night', 'Day'],
+    signal: (signals) => signals.eveningPromptShare / 0.25,
+    meaning: ['A quarter or more of your prompts came after 8 PM.', 'Most of your prompts came in daylight.'],
+  },
+  {
+    sides: ['Long', 'Quick'],
+    signal: (signals) => signals.medianSessionMinutes / 20,
+    meaning: ['Your typical session ran 20 busy minutes or more.', 'Your typical session was done in under 20 busy minutes.'],
+  },
+  {
+    sides: ['Briefer', 'Commander'],
+    signal: (signals) => signals.medianPromptWords / 25,
+    meaning: ['Your typical prompt was a brief of 25 words or more.', 'Your typical prompt was a short command.'],
+  },
+];
+const TRAIT_THRESHOLD = 1;
+const STRONGEST_SHOWN_STRENGTH = 2;
+
+export function personaCode(signals) {
+  const traits = TRAITS.map((trait) => {
+    const level = trait.signal(signals);
+    const sideIndex = level >= TRAIT_THRESHOLD ? 0 : 1;
+    return {
+      letter: trait.sides[sideIndex][0],
+      word: trait.sides[sideIndex],
+      opposite: trait.sides[1 - sideIndex],
+      meaning: trait.meaning[sideIndex],
+      strength: Math.min(1, level / STRONGEST_SHOWN_STRENGTH),
+      leftWord: trait.sides[0],
+      rightWord: trait.sides[1],
+    };
+  });
+  return { code: traits.map((trait) => trait.letter).join(''), traits };
+}
+
 export function choosePersona(signals) {
   const best = PERSONAS.map((persona) => ({ persona, score: persona.score(signals) })).sort((a, b) => b.score - a.score)[0];
   const chosen = best.score >= 1 ? best.persona : FALLBACK_PERSONA;
